@@ -1,0 +1,71 @@
+{
+ "t": 1795963673472,
+ "vw": 1707,
+ "score": "8/8",
+ "pins": [
+  {
+   "path": "main:2>section:2>div:1>div:3>article:1",
+   "fx": 0.20121951219512196,
+   "fy": 0.36323463644009446,
+   "label": "Looks fine",
+   "rule": null,
+   "ok": true
+  },
+  {
+   "path": "main:2>section:2>div:1>div:3>article:2>div:1",
+   "fx": 0.8194440205891927,
+   "fy": 0.7282981872558594,
+   "label": "Icon tile above each card heading",
+   "rule": "icon-tile-stack",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:2>div:1>div:3>article:1>div:1",
+   "fx": 0.527777353922526,
+   "fy": 0.13107617696126303,
+   "label": "Icon tile above each card heading",
+   "rule": "icon-tile-stack",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:4>div:1>div:3>div:1",
+   "fx": 0.8472222222222222,
+   "fy": 0.5215090700754272,
+   "label": "Thick coloured left border on cards",
+   "rule": "side-tab",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:4>div:1>div:3>div:2>p:1",
+   "fx": 0.2545871559633027,
+   "fy": 0.3935911543110877,
+   "label": "Thick coloured left border on cards",
+   "rule": "side-tab",
+   "ok": true
+  },
+  {
+   "path": "main:2>div:1>div:1>a:5",
+   "fx": 0.6692779903493808,
+   "fy": 0.12744167815025773,
+   "label": "Purple to blue gradient",
+   "rule": "ai-color-palette",
+   "ok": true
+  },
+  {
+   "path": "main:2>div:1>div:1>h1:2",
+   "fx": 0.6804878048780488,
+   "fy": 0.4684752084118312,
+   "label": "Buzzwords: cutting-edge, empower",
+   "rule": "marketing-buzzword",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:2>div:1>div:3>article:3>div:1>svg:1",
+   "fx": 0.7424205433238636,
+   "fy": 0.8920454545454546,
+   "label": "Icon tile above each card heading",
+   "rule": "icon-tile-stack",
+   "ok": true
+  }
+ ]
+}
