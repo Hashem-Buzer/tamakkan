@@ -1,0 +1,30 @@
+---
+import ProjectsSection from '../../components/ProjectsSection.astro';
+import Layout from '../../layouts/Layout.astro';
+import { langPaths, useTranslations, type Lang } from '../../i18n/ui';
+import { cv } from '../../data/cv';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const c = cv[lang];
+---
+
+<Layout lang={lang} title={c.name}>
+  <h1 class="text-3xl font-bold sm:text-4xl">{c.name}</h1>
+  <p class="mt-2 text-lg">{c.role} · {c.location}</p>
+  <p class="mt-6 leading-relaxed text-base-content/70">{c.profile}</p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <a href={`/${lang}/project/`} class="btn btn-primary min-h-11">
+      {t('home.cta.project')}
+    </a>
+    <a href={`/${lang}/contact/`} class="btn btn-outline min-h-11">
+      {t('home.cta.contact')}
+    </a>
+  </div>
+
+  <div class="mt-16">
+    <ProjectsSection lang={lang} title={t('project.title')} />
+  </div>
+</Layout>

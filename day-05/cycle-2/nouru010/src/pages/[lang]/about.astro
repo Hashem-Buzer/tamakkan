@@ -1,0 +1,46 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { langPaths, useTranslations, type Lang } from '../../i18n/ui';
+import { cv } from '../../data/cv';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const c = cv[lang];
+---
+
+<Layout lang={lang} title={t('about.title')}>
+  <h1 class="text-3xl font-bold">{t('about.title')}</h1>
+  <p class="mt-4 leading-relaxed text-base-content/70">{c.profile}</p>
+
+  <h2 class="mt-10 text-xl font-bold">{t('about.education')}</h2>
+  <div class="mt-3 rounded-box border border-base-300 p-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <p class="font-semibold">{c.education.degree}</p>
+      <p class="text-sm text-base-content/70">{c.education.years}</p>
+    </div>
+    <p class="mt-1 text-base-content/70">{c.education.school}</p>
+    <p class="mt-3 text-sm">
+      <span class="font-semibold">{t('about.coursework')}:</span>
+      {c.education.coursework.join(lang === 'ar' ? '، ' : ', ')}
+    </p>
+  </div>
+
+  <h2 class="mt-10 text-xl font-bold">{t('about.skills')}</h2>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {c.skills.map((skill) => (
+      <li class="badge badge-soft badge-primary">{skill}</li>
+    ))}
+  </ul>
+
+  <h2 class="mt-10 text-xl font-bold">{t('about.languages')}</h2>
+  <ul class="mt-3 space-y-1">
+    {c.languages.map((l) => (
+      <li>
+        <span class="font-semibold">{l.name}</span>
+        {l.level && <span class="text-base-content/70"> — {l.level}</span>}
+      </li>
+    ))}
+  </ul>
+</Layout>

@@ -1,0 +1,85 @@
+---
+// The projects list, built from src/data/projects.ts.
+// With `filter`, tag links narrow the list and the choice is kept in the URL (?tag=astro),
+// so a filtered link can be shared.
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/ui';
+import { projects, tags, usedTags } from '../data/projects';
+import ProjectCard from './ProjectCard.astro';
+import Tag from './Tag.astro';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  /** Show the tag filter above the list. */
+  filter?: boolean;
+  /** h1 on the projects page, h2 when the section sits inside another page. */
+  headingLevel?: 1 | 2;
+}
+
+const { lang, title, filter = false, headingLevel = 2 } = Astro.props;
+const t = useTranslations(lang);
+const Heading = headingLevel === 1 ? 'h1' : 'h2';
+const base = Astro.url.pathname;
+---
+
+<section aria-labelledby="projects-title" data-projects>
+  <Heading id="projects-title" class="text-3xl font-bold">{title}</Heading>
+
+  {
+    filter && (
+      <nav aria-label={t('filter.label')} class="mt-6">
+        <ul class="flex flex-wrap gap-2">
+          <li><Tag label={t('filter.all')} href={base} filter="" active /></li>
+          {usedTags.map((tag) => (
+            <li><Tag label={tags[tag][lang]} href={`${base}?tag=${tag}`} filter={tag} /></li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  <div class="mt-6 grid gap-5 sm:grid-cols-2">
+    {projects.map((project) => <ProjectCard project={project} lang={lang} />)}
+  </div>
+  <p class="mt-6 hidden text-base-content/70" data-empty role="status">{t('filter.empty')}</p>
+</section>
+
+<script>
+  // Tag filter. The selected tag lives in the URL (?tag=…), so reload, back/forward
+  // and shared links all show the same list.
+  const section = document.querySelector<HTMLElement>('[data-projects]');
+  const links = section ? [...section.querySelectorAll<HTMLAnchorElement>('a[data-filter]')] : [];
+
+  if (section && links.length) {
+    const cards = [...section.querySelectorAll<HTMLElement>('[data-project]')];
+    const empty = section.querySelector<HTMLElement>('[data-empty]')!;
+    const known = new Set(links.map((a) => a.dataset.filter));
+
+    const apply = () => {
+      const param = new URLSearchParams(location.search).get('tag') ?? '';
+      const tag = known.has(param) ? param : '';
+      let shown = 0;
+      for (const card of cards) {
+        const match = !tag || (card.dataset.tags ?? '').split(' ').includes(tag);
+        card.hidden = !match;
+        if (match) shown++;
+      }
+      for (const a of links) {
+        if (a.dataset.filter === tag) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      }
+      empty.classList.toggle('hidden', shown > 0);
+    };
+
+    for (const a of links) {
+      a.addEventListener('click', (event) => {
+        event.preventDefault();
+        history.pushState(null, '', a.href);
+        apply();
+      });
+    }
+    window.addEventListener('popstate', apply);
+    apply();
+  }
+</script>

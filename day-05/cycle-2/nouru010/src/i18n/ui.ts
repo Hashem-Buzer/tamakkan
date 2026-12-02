@@ -1,0 +1,108 @@
+// All page text, in both languages. Add a key here, then use t(key) in a page.
+export const languages = { ar: 'العربية', en: 'English' } as const;
+export type Lang = keyof typeof languages;
+export const defaultLang: Lang = 'ar';
+
+export const dir: Record<Lang, 'rtl' | 'ltr'> = { ar: 'rtl', en: 'ltr' };
+
+export const ui = {
+  ar: {
+    'site.name': 'معرض أعمالي',
+    'nav.home': 'الرئيسية',
+    'nav.project': 'المشاريع',
+    'nav.about': 'عني',
+    'nav.contact': 'تواصل',
+    'switch.label': 'EN',
+    'home.title': 'أبني مواقع للمشاريع الصغيرة',
+    'project.title': 'مشاريعي',
+    'about.title': 'عني',
+    'contact.title': 'تواصل معي',
+    'placeholder': 'المحتوى قريباً.',
+    'home.cta.project': 'شاهد مشاريعي',
+    'home.cta.contact': 'تواصل معي',
+    'about.education': 'التعليم',
+    'about.coursework': 'مقررات ذات صلة',
+    'about.skills': 'المهارات',
+    'about.languages': 'اللغات',
+    'project.tools': 'الأدوات',
+    'project.visit': 'زيارة الموقع',
+    'filter.label': 'تصفية المشاريع حسب الوسم',
+    'filter.all': 'الكل',
+    'filter.empty': 'لا توجد مشاريع بهذا الوسم.',
+    'contact.whatsapp.greeting': 'مرحباً نورالدين، رأيت موقعك وأود التحدث عن مشروع.',
+    'contact.intro': 'يسعدني سماعك. راسلني عبر واتساب أو البريد أو اتصل بي مباشرة.',
+    'contact.whatsapp': 'واتساب',
+    'contact.email': 'البريد الإلكتروني',
+    'contact.phone': 'الهاتف',
+    'form.title': 'أرسل لي رسالة',
+    'form.name': 'الاسم',
+    'form.reach': 'رقم الهاتف أو البريد الإلكتروني',
+    'form.need': 'ماذا تحتاج؟',
+    'form.need.pick': 'اختر من القائمة',
+    'form.need.new': 'موقع جديد لمشروعي',
+    'form.need.redesign': 'تحسين موقع موجود',
+    'form.need.landing': 'صفحة تعريفية أو قائمة منتجات',
+    'form.need.other': 'شيء آخر',
+    'form.send': 'إرسال',
+    'form.sending': 'جارٍ الإرسال…',
+    'form.required': 'هذا الحقل مطلوب.',
+    'form.reach.invalid': 'اكتب رقم هاتف أو بريداً إلكترونياً صحيحاً.',
+    'form.thanks': 'شكراً لك! وصلتني رسالتك وسأرد عليك قريباً.',
+    'form.failed': 'تعذّر إرسال الرسالة. حاول مرة أخرى أو راسلني عبر واتساب.',
+    'contact.or': 'أو تواصل معي مباشرة',
+  },
+  en: {
+    'site.name': 'My portfolio',
+    'nav.home': 'Home',
+    'nav.project': 'Projects',
+    'nav.about': 'About',
+    'nav.contact': 'Contact',
+    'switch.label': 'ع',
+    'home.title': 'I build websites for small businesses',
+    'project.title': 'My projects',
+    'about.title': 'About',
+    'contact.title': 'Contact me',
+    'placeholder': 'Content coming soon.',
+    'home.cta.project': 'See my projects',
+    'home.cta.contact': 'Contact me',
+    'about.education': 'Education',
+    'about.coursework': 'Relevant coursework',
+    'about.skills': 'Skills',
+    'about.languages': 'Languages',
+    'project.tools': 'Tools',
+    'project.visit': 'Visit site',
+    'filter.label': 'Filter projects by tag',
+    'filter.all': 'All',
+    'filter.empty': 'No projects with this tag.',
+    'contact.whatsapp.greeting': 'Hi Nordin, I saw your portfolio and would like to talk about a project.',
+    'contact.intro': "I'd love to hear from you. Message me on WhatsApp, email me, or call me directly.",
+    'contact.whatsapp': 'WhatsApp',
+    'contact.email': 'Email',
+    'contact.phone': 'Phone',
+    'form.title': 'Send me a message',
+    'form.name': 'Name',
+    'form.reach': 'Phone or email',
+    'form.need': 'What do you need?',
+    'form.need.pick': 'Pick from the list',
+    'form.need.new': 'A new website for my business',
+    'form.need.redesign': 'Improve an existing website',
+    'form.need.landing': 'A landing page or product menu',
+    'form.need.other': 'Something else',
+    'form.send': 'Send',
+    'form.sending': 'Sending…',
+    'form.required': 'This field is required.',
+    'form.reach.invalid': 'Enter a valid phone number or email.',
+    'form.thanks': 'Thank you! I got your message and will reply soon.',
+    'form.failed': "The message couldn't be sent. Try again or message me on WhatsApp.",
+    'contact.or': 'Or contact me directly',
+  },
+} as const;
+
+export type UiKey = keyof (typeof ui)['ar'];
+
+export function useTranslations(lang: Lang) {
+  return (key: UiKey) => ui[lang][key];
+}
+
+export const langPaths = () =>
+  (Object.keys(languages) as Lang[]).map((lang) => ({ params: { lang } }));

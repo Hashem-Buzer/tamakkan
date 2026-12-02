@@ -1,0 +1,155 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { langPaths, useTranslations, type Lang } from '../../i18n/ui';
+import { contact } from '../../data/cv';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+
+const needs = [
+  t('form.need.new'),
+  t('form.need.redesign'),
+  t('form.need.landing'),
+  t('form.need.other'),
+];
+---
+
+<Layout lang={lang} title={t('contact.title')}>
+  <h1 class="text-3xl font-bold">{t('contact.title')}</h1>
+  <p class="mt-4 text-base-content/70">{t('contact.intro')}</p>
+
+  <a href={`${contact.whatsappHref}?text=${encodeURIComponent(t('contact.whatsapp.greeting'))}`} target="_blank" rel="noopener" class="btn btn-primary mt-6 min-h-11">
+    {t('contact.whatsapp')}
+  </a>
+
+  <!-- Contact form (PRD F-03). Netlify Forms picks it up from the built HTML. -->
+  <section class="mt-10 rounded-box border border-base-300 p-5">
+    <h2 class="text-xl font-bold">{t('form.title')}</h2>
+
+    <form
+      id="contact-form"
+      name="contact"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="company"
+      novalidate
+      class="mt-4 space-y-4"
+      data-msg-required={t('form.required')}
+      data-msg-reach={t('form.reach.invalid')}
+      data-msg-sending={t('form.sending')}
+    >
+      <input type="hidden" name="form-name" value="contact" />
+      <input type="hidden" name="lang" value={lang} />
+      <p class="hidden">
+        <label>Company <input name="company" tabindex="-1" autocomplete="off" /></label>
+      </p>
+
+      <fieldset class="fieldset">
+        <label class="fieldset-legend text-base" for="f-name">{t('form.name')}</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required
+          class="input min-h-11 w-full" aria-describedby="e-name" />
+        <p id="e-name" class="text-error hidden text-sm" data-error></p>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <label class="fieldset-legend text-base" for="f-reach">{t('form.reach')}</label>
+        <input id="f-reach" name="reach" type="text" required
+          class="input min-h-11 w-full" aria-describedby="e-reach" />
+        <p id="e-reach" class="text-error hidden text-sm" data-error></p>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <label class="fieldset-legend text-base" for="f-need">{t('form.need')}</label>
+        <select id="f-need" name="need" required class="select min-h-11 w-full" aria-describedby="e-need">
+          <option value="" selected disabled>{t('form.need.pick')}</option>
+          {needs.map((need) => <option value={need}>{need}</option>)}
+        </select>
+        <p id="e-need" class="text-error hidden text-sm" data-error></p>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary min-h-11">{t('form.send')}</button>
+      <p class="text-error hidden" data-status="failed" role="alert">{t('form.failed')}</p>
+    </form>
+
+    <p class="alert alert-success mt-4 hidden" data-status="thanks" role="status" tabindex="-1">{t('form.thanks')}</p>
+  </section>
+
+  <h2 class="mt-10 text-xl font-bold">{t('contact.or')}</h2>
+  <dl class="mt-4 space-y-4">
+    <div>
+      <dt class="text-sm text-base-content/70">{t('contact.email')}</dt>
+      <dd><a href={`mailto:${contact.email}`} class="inline-flex min-h-11 items-center font-semibold hover:underline">{contact.email}</a></dd>
+    </div>
+    <div>
+      <dt class="text-sm text-base-content/70">{t('contact.phone')}</dt>
+      <dd><a href={contact.phoneHref} dir="ltr" class="inline-flex min-h-11 items-center font-semibold hover:underline">{contact.phone}</a></dd>
+    </div>
+  </dl>
+</Layout>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+
+  if (form) {
+    const msg = form.dataset;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const failed = form.querySelector<HTMLElement>('[data-status="failed"]')!;
+    const thanks = form.parentElement!.querySelector<HTMLElement>('[data-status="thanks"]')!;
+
+    const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    const isPhone = (v: string) => /^\+?[\d\s()-]{7,}$/.test(v);
+
+    function check(field: HTMLInputElement | HTMLSelectElement): boolean {
+      const value = field.value.trim();
+      let error = '';
+      if (!value) error = msg.msgRequired!;
+      else if (field.name === 'reach' && !isEmail(value) && !isPhone(value)) error = msg.msgReach!;
+
+      const box = document.getElementById(field.getAttribute('aria-describedby')!)!;
+      box.textContent = error;
+      box.classList.toggle('hidden', !error);
+      field.classList.toggle(field.tagName === 'SELECT' ? 'select-error' : 'input-error', !!error);
+      field.setAttribute('aria-invalid', String(!!error));
+      return !error;
+    }
+
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
+    fields.forEach((f) => f.addEventListener('change', () => check(f)));
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      failed.classList.add('hidden');
+
+      // AC-4: every empty required field shows its error and nothing is sent.
+      const results = fields.map(check);
+      if (results.includes(false)) {
+        fields[results.indexOf(false)].focus();
+        return;
+      }
+
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = msg.msgSending!;
+      try {
+        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString(),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        // AC-5: "Thank you" in the page's language.
+        form.classList.add('hidden');
+        thanks.classList.remove('hidden');
+        thanks.focus();
+      } catch {
+        failed.classList.remove('hidden');
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
+  }
+</script>

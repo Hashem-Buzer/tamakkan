@@ -1,0 +1,14 @@
+---
+import ProjectsSection from '../../components/ProjectsSection.astro';
+import Layout from '../../layouts/Layout.astro';
+import { langPaths, useTranslations, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+---
+
+<Layout lang={lang} title={t('project.title')}>
+  <ProjectsSection lang={lang} title={t('project.title')} headingLevel={1} filter />
+</Layout>
