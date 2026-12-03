@@ -1,0 +1,16 @@
+---
+/** Round "back to top" bump that overlaps the footer's top edge (links to #top on <body>). */
+import Icon from "@/components/shared/Icon.astro";
+---
+
+<a
+  href="#top"
+  class="group absolute top-0 left-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-band text-ink shadow-card transition-colors hover:bg-white hover:text-plum"
+  aria-label="Back to top"
+>
+  <Icon
+    name="chevronUp"
+    size={22}
+    class="transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+  />
+</a>

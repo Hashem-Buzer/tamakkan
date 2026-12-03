@@ -1,0 +1,31 @@
+---
+/** Desktop navigation (md and up): lowercase links; the active one is white. */
+import { navLinks } from "@/data/site.js";
+import { isActivePath } from "@/lib/nav.js";
+
+const { class: className = "" } = Astro.props;
+---
+
+<nav aria-label="Main" class:list={["hidden md:block", className]}>
+  <ul class="flex items-center gap-1">
+    {
+      navLinks.map((link) => {
+        const active = isActivePath(Astro.url.pathname, link.href);
+        return (
+          <li>
+            <a
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              class:list={[
+                "relative rounded-full px-4 py-2 text-15 font-medium lowercase transition-colors",
+                active ? "text-white" : "text-white/70 hover:text-white",
+              ]}
+            >
+              {link.label}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

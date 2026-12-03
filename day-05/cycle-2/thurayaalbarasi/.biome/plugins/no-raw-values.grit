@@ -1,0 +1,25 @@
+language js
+
+// no-raw-values: use theme tokens (bg-primary, text-ink, var(--primary)…) instead of
+// raw hex colours or arbitrary values in colour/size/spacing classes, e.g. text-[17px].
+// Based on the Tamakkan Day 5 rule (day-05/biome-rule), plus a hex-colour check.
+or { JsStringLiteralExpression(), JsxString(), JsTemplateExpression() } as $str where {
+  or {
+    and {
+      $str <: r".*\b(?:bg|text|border|rounded|p|px|py|m|mx|my|gap|w|h)-\[[^\]]+\].*",
+      register_diagnostic(
+        span = $str,
+        message = "Raw value in a class. Add a token to the @theme in global.css and use its class instead (bg-primary, text-lg, rounded-md).",
+        severity = "error"
+      )
+    },
+    and {
+      $str <: r".*#[0-9a-fA-F]{3,8}\b.*",
+      register_diagnostic(
+        span = $str,
+        message = "Raw hex colour. Use a theme token (e.g. var(--primary) or a Tailwind colour class) instead.",
+        severity = "error"
+      )
+    }
+  }
+}

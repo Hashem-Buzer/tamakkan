@@ -1,0 +1,45 @@
+---
+/**
+ * Mobile menu panel (below md), opened by MenuToggle. Big lowercase links
+ * with an accent dot on the active page, then the social links.
+ * Props:
+ *  - id: panel id, must match MenuToggle's `controls` (default "mobile-nav")
+ */
+import Container from "@/components/shared/Container.astro";
+import Icon from "@/components/shared/Icon.astro";
+import SocialLinks from "./SocialLinks.astro";
+import { navLinks } from "@/data/site.js";
+import { isActivePath } from "@/lib/nav.js";
+
+const { id = "mobile-nav" } = Astro.props;
+---
+
+<div id={id} class="border-t border-white/10 bg-bar md:hidden" hidden>
+  <Container size="wide" class="pt-2 pb-6">
+    <nav aria-label="Mobile">
+      <ul class="flex flex-col">
+        {
+          navLinks.map((link) => {
+            const active = isActivePath(Astro.url.pathname, link.href);
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  class:list={[
+                    "flex items-center justify-between border-b border-white/10 py-4 text-2xl font-bold tracking-tight lowercase",
+                    active ? "text-white" : "text-white/75 hover:text-white",
+                  ]}
+                >
+                  <span>{link.label}</span>
+                  <Icon name="arrowRight" size={20} class="text-white/40" />
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+    <SocialLinks variant="menu" class="mt-6" />
+  </Container>
+</div>

@@ -1,0 +1,56 @@
+---
+/**
+ * Hamburger button (below md) that opens/closes the panel with id `controls`.
+ * Handles aria-expanded, the open/close icon, Escape to close, and closes
+ * itself when the screen grows past the mobile breakpoint.
+ * Props:
+ *  - controls: id of the menu panel, default "mobile-nav"
+ */
+import Icon from "@/components/shared/Icon.astro";
+
+const { controls = "mobile-nav" } = Astro.props;
+---
+
+<button
+  type="button"
+  class="ml-1 flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 md:hidden"
+  aria-expanded="false"
+  aria-controls={controls}
+  data-menu-toggle
+>
+  <span class="sr-only" data-menu-label>Open menu</span>
+  <Icon name="menu" size={22} data-menu-open-icon />
+  <Icon name="close" size={22} class="hidden" data-menu-close-icon />
+</button>
+
+<script is:inline>
+  (() => {
+    const btn = document.querySelector("[data-menu-toggle]");
+    const panel = btn && document.getElementById(btn.getAttribute("aria-controls"));
+    if (!btn || !panel) return;
+    const label = btn.querySelector("[data-menu-label]");
+    const openIcon = btn.querySelector("[data-menu-open-icon]");
+    const closeIcon = btn.querySelector("[data-menu-close-icon]");
+
+    const setOpen = (open) => {
+      btn.setAttribute("aria-expanded", String(open));
+      panel.hidden = !open;
+      if (label) label.textContent = open ? "Close menu" : "Open menu";
+      openIcon?.classList.toggle("hidden", open);
+      closeIcon?.classList.toggle("hidden", !open);
+    };
+
+    btn.addEventListener("click", () => setOpen(btn.getAttribute("aria-expanded") !== "true"));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+
+    // Close when the viewport grows past the mobile breakpoint
+    const mq = window.matchMedia("(min-width: 48rem)");
+    mq.addEventListener?.("change", (e) => e.matches && setOpen(false));
+  })();
+</script>

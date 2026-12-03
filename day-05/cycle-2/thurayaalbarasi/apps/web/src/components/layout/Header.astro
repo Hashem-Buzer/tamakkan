@@ -1,0 +1,27 @@
+---
+/**
+ * Site header: dark bar with the logo, main nav, social links, Hire me!
+ * button and (below md) a hamburger that opens the mobile menu.
+ * Each part is its own component in ./header/.
+ */
+import Container from "@/components/shared/Container.astro";
+import HireButton from "@/components/shared/HireButton.astro";
+import MainNav from "./header/MainNav.astro";
+import MenuToggle from "./header/MenuToggle.astro";
+import MobileMenu from "./header/MobileMenu.astro";
+import SiteLogo from "./header/SiteLogo.astro";
+import SocialLinks from "./header/SocialLinks.astro";
+---
+
+<header class="on-dark relative z-40 bg-bar text-white">
+  <Container size="wide" class="flex h-16 items-center justify-between gap-6 sm:h-20">
+    <SiteLogo />
+    <MainNav />
+    <div class="flex items-center gap-1">
+      <SocialLinks class="hidden sm:flex" />
+      <HireButton size="sm" class="ml-2 hidden sm:inline-flex" />
+      <MenuToggle controls="mobile-nav" />
+    </div>
+  </Container>
+  <MobileMenu id="mobile-nav" />
+</header>

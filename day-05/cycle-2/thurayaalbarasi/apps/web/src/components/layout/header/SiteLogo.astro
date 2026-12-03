@@ -1,0 +1,20 @@
+---
+/** Round monogram + lowercase site name, linking home. */
+import Monogram from "@/components/shared/Monogram.astro";
+import { site } from "@/data/site.js";
+import { stripSlash } from "@/lib/nav.js";
+
+const isHome = stripSlash(Astro.url.pathname) === "/";
+---
+
+<a
+  href="/"
+  class="group flex items-center gap-3 rounded-full"
+  aria-label={`${site.name}, home`}
+  aria-current={isHome ? "page" : undefined}
+>
+  <Monogram class="h-10 w-10 transition-transform duration-300 group-hover:rotate-[-8deg] motion-reduce:transition-none sm:h-11 sm:w-11" />
+  <span class="hidden text-15 font-semibold tracking-tight text-white lowercase sm:inline">
+    {site.name.toLowerCase()}
+  </span>
+</a>
