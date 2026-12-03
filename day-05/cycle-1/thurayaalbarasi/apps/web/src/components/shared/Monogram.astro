@@ -1,0 +1,17 @@
+---
+/**
+ * Round "T" monogram logo (decorative; the parent link carries the name).
+ * Props:
+ *  - class: size/extra classes (e.g. "h-10 w-10")
+ */
+const { class: className = "" } = Astro.props;
+---
+
+<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class:list={["shrink-0", className]}>
+  <circle cx="24" cy="24" r="24" class="fill-white"></circle>
+  <path d="M24 0a24 24 0 0 1 0 48z" class="fill-band"></path>
+  <circle cx="35" cy="14" r="5" class="fill-plum-300" opacity="0.55"></circle>
+  <path d="M14 15.5h20" class="stroke-brand" stroke-width="5" stroke-linecap="round" fill="none"></path>
+  <path d="M24 16v17.5" class="stroke-brand" stroke-width="5" stroke-linecap="round" fill="none"></path>
+  <circle cx="31.5" cy="33" r="2.6" class="fill-plum-700"></circle>
+</svg>

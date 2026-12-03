@@ -1,0 +1,133 @@
+.work-section {
+  --ws-ink: var(--color-ink);
+  --ws-body: var(--color-body);
+  --ws-muted: var(--color-muted-ink);
+  --ws-primary: var(--color-brand);
+  --ws-plum: var(--color-plum-700);
+}
+
+.work-filter {
+  display: flex;
+  justify-content: safe center;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+/* Never squash the labels into each other: scroll sideways instead. */
+.work-filter .rubber-segment {
+  flex-shrink: 0;
+  max-width: none;
+}
+
+.work-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 7rem 2rem;
+  justify-items: center;
+  /* room above for sheets that rise out of an opened folder */
+  padding-top: 9rem;
+  margin-top: 1rem;
+}
+
+.work-folders.is-single {
+  grid-template-columns: 1fr;
+  padding-top: 11rem;
+}
+
+.work-folder {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.work-folder figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.work-folder figcaption strong {
+  color: var(--ws-ink);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
+
+.work-folder figcaption span {
+  color: var(--ws-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* A project sheet inside a folder (sized with the folder's scale) */
+.work-sheet {
+  display: flex;
+  height: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: calc(4px * var(--folder-scale));
+  padding: calc(11px * var(--folder-scale)) calc(10px * var(--folder-scale));
+  font-family: inherit;
+  text-align: left;
+}
+
+.work-sheet-year {
+  color: var(--ws-plum);
+  font-size: calc(7.5px * var(--folder-scale));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.work-sheet-title {
+  color: var(--ws-ink);
+  font-size: calc(10.5px * var(--folder-scale));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.work-sheet-text {
+  color: var(--ws-body);
+  font-size: calc(7px * var(--folder-scale));
+  font-weight: 400;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.work-sheet-result {
+  color: var(--ws-primary);
+  font-size: calc(7px * var(--folder-scale));
+  font-weight: 700;
+}
+
+.work-sheet-tags {
+  margin-top: auto;
+  color: var(--ws-muted);
+  font-size: calc(6.5px * var(--folder-scale));
+  font-weight: 500;
+  border-top: 1px solid var(--color-line);
+  padding-top: calc(4px * var(--folder-scale));
+}
+
+.work-sheet-link {
+  color: var(--ws-primary);
+  font-size: calc(7px * var(--folder-scale));
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.work-sheet-link:hover {
+  color: var(--ws-plum);
+}
+
+/* Only follow the link once the folder is open, so a click on a closed folder just opens it */
+.folder-root:not([data-open]) .work-sheet-link {
+  pointer-events: none;
+}

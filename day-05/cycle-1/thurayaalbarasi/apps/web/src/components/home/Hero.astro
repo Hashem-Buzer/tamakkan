@@ -1,0 +1,70 @@
+---
+/**
+ * Split-identity home hero: "<developer>" on the left, "marketer." on the right,
+ * with the split illustration in the middle. Content comes from site.hero.
+ * Optional portrait: set `portrait` (and `portraitAlt`) in site.hero.
+ */
+import Container from "@/components/shared/Container.astro";
+import HeroIllustration from "./HeroIllustration.astro";
+import { site } from "@/data/site.js";
+
+const { left, right } = site.hero;
+const heroFields = new Map(Object.entries(site.hero));
+const portraitValue = heroFields.get("portrait");
+const portraitAltValue = heroFields.get("portraitAlt");
+const portrait = typeof portraitValue === "string" ? portraitValue : "";
+const portraitAlt =
+  typeof portraitAltValue === "string" && portraitAltValue.trim() ? portraitAltValue : `Portrait of ${site.name}`;
+
+// Split "<developer>" into brackets + word so the brackets can be coloured
+// and hidden from screen readers.
+const leftMatch = left.title.match(/^(<)(.*?)(\/?>)$/);
+---
+
+<section class="relative overflow-hidden bg-surface pt-10 pb-16 sm:pt-14 sm:pb-24" aria-labelledby="hero-title">
+  <Container size="wide">
+    <h1 id="hero-title" class="sr-only">
+      {site.name}: freelance frontend developer and digital marketer from {site.location}
+    </h1>
+
+    <div
+      class="grid items-center gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)]"
+    >
+      <div class="order-1 mx-auto w-full max-w-72 sm:col-span-2 sm:max-w-88 lg:order-2 lg:col-span-1 lg:max-w-none">
+        <HeroIllustration portrait={portrait} alt={portraitAlt} />
+      </div>
+
+      <div class="reveal order-2 text-center lg:order-1 lg:text-right">
+        <p
+          class="font-mono text-hero-code font-bold text-ink lg:text-hero-code-lg"
+        >
+          {
+            leftMatch ? (
+              <>
+                <span class="text-plum" aria-hidden="true">
+                  {leftMatch[1]}
+                </span>
+                {leftMatch[2]}
+                <span class="text-plum" aria-hidden="true">
+                  {leftMatch[3]}
+                </span>
+              </>
+            ) : (
+              left.title
+            )
+          }
+        </p>
+        <p class="mx-auto mt-4 max-w-xs text-lead font-light text-body lg:mr-0 lg:ml-auto">{left.text}</p>
+      </div>
+
+      <div class="reveal order-3 text-center lg:text-left" style="--reveal-delay: 100ms">
+        <p
+          class="text-hero-word font-extrabold tracking-display text-ink lowercase lg:text-hero-word-lg"
+        >
+          {right.title}
+        </p>
+        <p class="mx-auto mt-4 max-w-xs text-lead font-light text-body lg:mr-auto lg:ml-0">{right.text}</p>
+      </div>
+    </div>
+  </Container>
+</section>
