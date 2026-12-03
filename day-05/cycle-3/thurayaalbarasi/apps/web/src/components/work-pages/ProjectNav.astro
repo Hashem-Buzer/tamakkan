@@ -1,0 +1,47 @@
+---
+/**
+ * Previous / next project links at the bottom of a case study.
+ * Props:
+ *  - prev: CollectionEntry<"work"> | undefined
+ *  - next: CollectionEntry<"work"> | undefined
+ */
+import Container from "@/components/shared/Container.astro";
+import Icon from "@/components/shared/Icon.astro";
+
+const { prev, next } = Astro.props;
+const linkClass =
+  "group flex h-full flex-col gap-1 rounded-card border border-line bg-white px-5 py-5 shadow-card transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-6";
+---
+
+{
+  (prev || next) && (
+    <nav aria-label="More projects" class="bg-band py-12 sm:py-16">
+      <Container>
+        <ul class="grid gap-4 sm:grid-cols-2" role="list">
+          <li>
+            {prev && (
+              <a href={`/work/${prev.id}`} rel="prev" class={linkClass}>
+                <span class="flex items-center gap-2 text-sm font-medium text-muted-ink">
+                  <Icon name="arrowLeft" size={14} class="transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+                  Previous project
+                </span>
+                <span class="text-lg font-bold text-ink transition-colors group-hover:text-brand">{prev.data.title}</span>
+              </a>
+            )}
+          </li>
+          <li>
+            {next && (
+              <a href={`/work/${next.id}`} rel="next" class:list={[linkClass, "sm:items-end sm:text-right"]}>
+                <span class="flex items-center gap-2 text-sm font-medium text-muted-ink">
+                  Next project
+                  <Icon name="arrowRight" size={14} class="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                </span>
+                <span class="text-lg font-bold text-ink transition-colors group-hover:text-brand">{next.data.title}</span>
+              </a>
+            )}
+          </li>
+        </ul>
+      </Container>
+    </nav>
+  )
+}

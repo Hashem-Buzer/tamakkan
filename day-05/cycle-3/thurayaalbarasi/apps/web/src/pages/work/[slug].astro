@@ -1,0 +1,133 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Header from "@/components/layout/Header.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Container from "@/components/shared/Container.astro";
+import Tag from "@/components/shared/Tag.astro";
+import Button from "@/components/shared/Button.astro";
+import Icon from "@/components/shared/Icon.astro";
+import CallToAction from "@/components/shared/CallToAction.astro";
+import WorkThumb from "@/components/work-pages/WorkThumb.astro";
+import ProjectNav from "@/components/work-pages/ProjectNav.astro";
+import { workCategories } from "@/data/work.js";
+
+export async function getStaticPaths() {
+  const projects = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: i > 0 ? projects[i - 1] : undefined,
+      next: i < projects.length - 1 ? projects[i + 1] : undefined,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { title, category, summary, tags, year, result, image, links } = entry.data;
+const { Content } = await render(entry);
+const categoryLabel = workCategories.find((c) => c.id === category)?.label ?? category;
+const hasLinks = Boolean(links.live || links.code);
+---
+
+<BaseLayout title={title} description={summary} image={image} ogType="article">
+  <Header slot="header" />
+  <article aria-labelledby="project-title">
+    <header class="pt-12 pb-10 sm:pt-16 sm:pb-14">
+      <Container size="narrow">
+        <a
+          href="/work"
+          class="group inline-flex items-center gap-2 rounded-full text-sm font-semibold text-muted-ink transition-colors hover:text-brand"
+        >
+          <Icon name="arrowLeft" size={16} class="transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+          All work
+        </a>
+
+        <h1 id="project-title" class="reveal mt-10 font-display text-title font-extrabold text-ink lowercase">
+          {title}
+        </h1>
+        <p class="reveal mt-4 text-sm font-medium text-muted-ink" style="--reveal-delay: 60ms">
+          {categoryLabel}
+          {year && <span aria-hidden="true"> · </span>}
+          {year && <span>{year}</span>}
+        </p>
+        <p class="reveal mt-6 text-lead font-light text-body" style="--reveal-delay: 120ms">{summary}</p>
+
+        {
+          tags.length > 0 && (
+            <ul class="reveal mt-8 flex flex-wrap gap-2" aria-label="Tools and technologies" style="--reveal-delay: 160ms">
+              {tags.map((t) => (
+                <Tag as="li">{t}</Tag>
+              ))}
+            </ul>
+          )
+        }
+
+        {
+          result && (
+            <p
+              class="reveal mt-8 flex items-center gap-3 rounded-card border border-plum-100 bg-plum-50 px-5 py-4"
+              style="--reveal-delay: 200ms"
+            >
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-plum text-white">
+                <Icon name="trend" size={18} />
+              </span>
+              <span class="font-bold text-plum-700">
+                <span class="sr-only">Result: </span>
+                {result}
+              </span>
+            </p>
+          )
+        }
+
+        {
+          hasLinks && (
+            <div class="reveal mt-8 flex flex-wrap gap-3" style="--reveal-delay: 220ms">
+              {links.live && (
+                <Button href={links.live} icon="arrowUpRight" target="_blank" rel="noopener noreferrer">
+                  Visit live site<span class="sr-only"> (opens in a new tab)</span>
+                </Button>
+              )}
+              {links.code && (
+                <Button href={links.code} variant="outline" iconLeft="github" target="_blank" rel="noopener noreferrer">
+                  View code<span class="sr-only"> (opens in a new tab)</span>
+                </Button>
+              )}
+            </div>
+          )
+        }
+      </Container>
+    </header>
+
+    <Container>
+      <div class="reveal relative aspect-[4/3] overflow-hidden rounded-card border border-line bg-band shadow-card sm:aspect-[16/9]">
+        {
+          image ? (
+            <img
+              src={image}
+              alt={`Screenshot of ${title}`}
+              width="1600"
+              height="900"
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
+          ) : (
+            <WorkThumb category={category} />
+          )
+        }
+      </div>
+    </Container>
+
+    <Container size="narrow" class="py-16 sm:py-20">
+      <div class="prose prose-brand max-w-none">
+        <Content />
+      </div>
+    </Container>
+  </article>
+
+  <ProjectNav prev={prev} next={next} />
+
+  <CallToAction />
+  <Footer slot="footer" />
+</BaseLayout>
