@@ -1,0 +1,125 @@
+{
+ "t": 1796480037797,
+ "run": "js5swd",
+ "vw": 1065,
+ "score": "5/5",
+ "wrong": 0,
+ "undos": 6,
+ "hints": {},
+ "easy": true,
+ "zones": {
+  "pulsing-dot": "found",
+  "cream-palette": "found",
+  "side-tab": "found",
+  "gpt-thin-border-wide-shadow": "found",
+  "kicker-above-heading": "found"
+ },
+ "ms": 118480,
+ "pins": [
+  {
+   "path": "header:1>div:1>span:2>span:1",
+   "fx": 0.2794592074458558,
+   "fy": 0.3760612529416517,
+   "t": 15986,
+   "opts": [
+    "Gradient text on the headline",
+    "Icon tile above each heading",
+    "Pulsing status dot",
+    "Purple to blue gradient",
+    "Small uppercase label above every heading",
+    "Thick coloured border on one side",
+    "Thin border with a wide soft shadow",
+    "Warm beige page background"
+   ],
+   "res": "found",
+   "label": "Pulsing status dot",
+   "rule": "pulsing-dot",
+   "ok": true,
+   "at": 22456
+  },
+  {
+   "path": "main:2>div:1",
+   "fx": 0.6178649695330898,
+   "fy": 0.8923211720089804,
+   "t": 32782,
+   "opts": [
+    "Gradient text on the headline",
+    "Icon tile above each heading",
+    "Pulsing status dot",
+    "Purple to blue gradient",
+    "Small uppercase label above every heading",
+    "Thick coloured border on one side",
+    "Thin border with a wide soft shadow",
+    "Warm beige page background"
+   ],
+   "res": "found",
+   "label": "Warm beige page background",
+   "rule": "cream-palette",
+   "ok": true,
+   "at": 35106
+  },
+  {
+   "path": "main:2>section:3>div:1>div:4>div:1",
+   "fx": 0.001371840086441513,
+   "fy": 0.9113524363521563,
+   "t": 53346,
+   "opts": [
+    "Gradient text on the headline",
+    "Icon tile above each heading",
+    "Pulsing status dot",
+    "Purple to blue gradient",
+    "Small uppercase label above every heading",
+    "Thick coloured border on one side",
+    "Thin border with a wide soft shadow",
+    "Warm beige page background"
+   ],
+   "res": "found",
+   "label": "Thick coloured border on one side",
+   "rule": "side-tab",
+   "ok": true,
+   "at": 59963
+  },
+  {
+   "path": "main:2>section:2>div:1>div:4>div:1",
+   "fx": 0.9209554269508788,
+   "fy": 0.7191385765275436,
+   "t": 87518,
+   "opts": [
+    "Gradient text on the headline",
+    "Icon tile above each heading",
+    "Pulsing status dot",
+    "Purple to blue gradient",
+    "Small uppercase label above every heading",
+    "Thick coloured border on one side",
+    "Thin border with a wide soft shadow",
+    "Warm beige page background"
+   ],
+   "res": "found",
+   "label": "Thin border with a wide soft shadow",
+   "rule": "gpt-thin-border-wide-shadow",
+   "ok": true,
+   "at": 92656
+  },
+  {
+   "path": "main:2>section:3>div:1>span:1",
+   "fx": 0.031238560333451217,
+   "fy": 0.2517839721193887,
+   "t": 114835,
+   "opts": [
+    "Gradient text on the headline",
+    "Icon tile above each heading",
+    "Pulsing status dot",
+    "Purple to blue gradient",
+    "Small uppercase label above every heading",
+    "Thick coloured border on one side",
+    "Thin border with a wide soft shadow",
+    "Warm beige page background"
+   ],
+   "res": "found",
+   "label": "Small uppercase label above every heading",
+   "rule": "kicker-above-heading",
+   "ok": true,
+   "at": 116570
+  }
+ ]
+}
