@@ -1,6 +1,6 @@
 // Day 7: Playwright for an Astro portfolio. Copy to the root of your portfolio repo.
 // Local: builds the site and serves it on Astro's preview port, 4321.
-// Live site: BASE_URL=https://your-name.vercel.app npx playwright test
+// Through a tunnel: BASE_URL=https://<random-words>.trycloudflare.com npx playwright test
 import { defineConfig } from "@playwright/test";
 
 const live = process.env.BASE_URL;

@@ -48,14 +48,55 @@ Running 1 test using 1 worker
 
 A red test is fine on the first run: it is your checklist of fixes.
 
-## Scan the live site
+## Scan it from outside
 
-PageSpeed Insights and isitagentready.com need a public address. Use your Vercel **production** address
-(Vercel, your project, Domains, for example `your-name.vercel.app`). Preview addresses are behind a Vercel login by
-default, so the scanners only see the login page. Push your fix to main, wait for the deploy, then rescan.
-
-Run the Playwright tests on the live site too:
+PageSpeed Insights and isitagentready.com run on someone else's server, so they need a public address. Build the
+site, serve the build, and open a Cloudflare quick tunnel to it (same as Day 6):
 
 ```bash
-BASE_URL=https://your-name.vercel.app npx playwright test
+npm run build && npm run preview
+# second terminal:
+cloudflared tunnel --url http://localhost:4321
+# prints https://<random-words>.trycloudflare.com
 ```
+
+The tunnel page says "Blocked request"? Allow tunnel addresses in `astro.config.mjs`:
+
+```js
+server: { allowedHosts: [".trycloudflare.com"] },
+```
+
+Scan that address. Never tunnel the dev server: it is unbundled and scores low. Fix, rebuild, rescan.
+The address changes each time you start the tunnel.
+
+Run the Playwright tests through the tunnel too:
+
+```bash
+BASE_URL=https://<random-words>.trycloudflare.com npx playwright test
+```
+
+## WCAG audit skill
+
+A Claude Code skill that tests your site against all 55 WCAG 2.2 A and AA criteria and writes the results to
+`WCAG_AUDIT.md`.
+
+Copy `claude/skills/wcag-audit` to your project's `.claude/skills/`, then install (skip it if you did the step above):
+
+```bash
+npm i -D @playwright/test @axe-core/playwright
+npx playwright install chromium
+```
+
+Serve the built site (`npm run build && npm run preview`) and ask Claude:
+
+```
+run the wcag audit on my site
+```
+
+Not every criterion can be decided by the agent (see `criteria.md` in the skill):
+
+| Who | Criteria | Means |
+|---|---|---|
+| agent | 21 | The agent tests it alone: pass or fail. |
+| judge | 28 | The agent finds the candidates, you decide. |
+| you | 6 | Only you: watch the videos and the animations yourself. |

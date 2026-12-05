@@ -1,6 +1,6 @@
-# Portfolio acceptance criteria (Day 7)
+# Eight criteria every portfolio must pass (Day 7)
 
-No portfolio PRD? Use these. Already have one? Add any of these it is missing.
+Copy this file into your portfolio repo. Already wrote your own criteria? Add any of these yours is missing.
 Each line is one Playwright test. Test at phone width (390 px) unless the line says otherwise.
 
 1. **Who you are.** On the home page, a visitor sees your name and what you do without scrolling.
@@ -10,6 +10,7 @@ Each line is one Playwright test. Test at phone width (390 px) unless the line s
 5. **Images.** Every image has alt text, or `alt=""` when it is only decoration.
 6. **No sideways scroll.** At 320 px wide, no page scrolls sideways.
 7. **Lost visitors.** A wrong address shows a 404 page with a link back home.
+8. **Arabic pages.** Every `/ar/` page has `lang="ar"` and `dir="rtl"` on `<html>`.
 
-Builders (few pages yet): write all seven tests now. The ones that fail are your build list for the rest of the day.
+Builders (few pages yet): write all eight tests now. The ones that fail are your build list for the rest of the day.
 Finishers (pages done): run the tests on what you have; every red one is a fix.
