@@ -1,0 +1,98 @@
+{
+ "t": 1796307761977,
+ "run": "qygiil",
+ "vw": 1366,
+ "score": "5/5",
+ "wrong": 0,
+ "undos": 7,
+ "zones": {
+  "repeating-stripes-gradient": "found",
+  "oversized-h1": "found",
+  "bounce-easing": "found",
+  "shape-assembled-illustration": "found",
+  "extreme-negative-tracking": "found"
+ },
+ "ms": 148213,
+ "pins": [
+  {
+   "path": "main:2>div:2>div:1>h2:1",
+   "fx": 0.5625,
+   "fy": 0.25634765625,
+   "t": 20129,
+   "opts": [
+    "Purple to blue gradient",
+    "Diagonal stripes behind a section",
+    "Gradient text on the headline"
+   ],
+   "res": "found",
+   "label": "Diagonal stripes behind a section",
+   "rule": "repeating-stripes-gradient",
+   "ok": true,
+   "at": 22395
+  },
+  {
+   "path": "main:2>div:1>div:1>h1:1",
+   "fx": 0.3612255868123992,
+   "fy": 0.06655112651646447,
+   "t": 55106,
+   "opts": [
+    "Headline is far too big",
+    "Bouncy hover on the button",
+    "Icon tile above each heading"
+   ],
+   "res": "found",
+   "label": "Headline is far too big",
+   "rule": "oversized-h1",
+   "ok": true,
+   "at": 61751
+  },
+  {
+   "path": "main:2>div:1>div:1>a:3",
+   "fx": 0.623192016520681,
+   "fy": 0.46644410935687936,
+   "t": 67420,
+   "opts": [
+    "Bouncy hover on the button",
+    "Glowing card shadows",
+    "Text too small to read"
+   ],
+   "res": "found",
+   "label": "Bouncy hover on the button",
+   "rule": "bounce-easing",
+   "ok": true,
+   "at": 72389
+  },
+  {
+   "path": "main:2>div:1>svg:2",
+   "fx": 0.43461333688273657,
+   "fy": 0.4459881036562539,
+   "t": 75696,
+   "opts": [
+    "Clip-art illustration made of shapes",
+    "Letters crushed together",
+    "Everything centred"
+   ],
+   "res": "found",
+   "label": "Clip-art illustration made of shapes",
+   "rule": "shape-assembled-illustration",
+   "ok": true,
+   "at": 80417
+  },
+  {
+   "path": "main:2>div:1>div:1>h1:1",
+   "fx": 0.6200629687460004,
+   "fy": 0.11923743500866552,
+   "t": 143792,
+   "opts": [
+    "Gradient text on the headline",
+    "Low contrast text",
+    "Letters crushed together"
+   ],
+   "res": "found",
+   "label": "Letters crushed together",
+   "rule": "extreme-negative-tracking",
+   "ok": true,
+   "at": 146211
+  }
+ ]
+}
