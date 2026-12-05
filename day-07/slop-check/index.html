@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Khaled Abushaala · Web performance consultant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Lexend", system-ui, sans-serif; background: #f6f0e6; color: #27231d; line-height: 1.65; font-size: 17px; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 28px; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+    .logo { font-weight: 600; }
+    nav a { margin-left: 22px; text-decoration: none; color: #4a4338; }
+    .status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #4a4338; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.6); } 70% { box-shadow: 0 0 0 10px rgba(22,163,74,0); } 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); } }
+
+    .hero { position: relative; padding: 100px 0 90px; }
+    h1 { font-size: 48px; line-height: 1.12; margin: 0 0 22px; max-width: 700px; }
+    .hero p { font-size: 19px; color: #4a4338; max-width: 600px; margin: 0 0 30px; }
+    .btn { display: inline-block; padding: 13px 24px; border-radius: 8px; background: #27231d; color: #fff; text-decoration: none; font-weight: 600; }
+
+    section { padding: 80px 0; }
+    .kicker { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: #9a3412; margin-bottom: 10px; }
+    h2 { font-size: 32px; margin: 0 0 12px; }
+    .lead { color: #4a4338; max-width: 620px; margin: 0 0 36px; }
+    .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .result { background: #fffaf2; border: 1px solid #ebe1d1; border-radius: 12px; padding: 24px; box-shadow: 0 30px 60px -15px rgba(60,40,10,0.22); }
+    .result strong { display: block; font-size: 30px; }
+    .result span { color: #5a5246; font-size: 15px; }
+
+    .cases { display: grid; gap: 20px; }
+    .case { background: #fffaf2; border-left: 5px solid #ea580c; border-radius: 0 12px 12px 0; padding: 24px 28px; }
+    .case h3 { margin: 0 0 6px; font-size: 20px; }
+    .case p { margin: 0; color: #4a4338; }
+    footer { padding: 30px 0; font-size: 14px; color: #5a5246; border-top: 1px solid #e6dccb; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="logo">Khaled Abushaala</span>
+      <span class="status"><span class="dot"></span>Taking audits for January</span>
+      <nav><a href="#results">Results</a><a href="#cases">Cases</a><a href="#contact">Contact</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <h1>Your site is slow on Libyan mobile networks. I fix that.</h1>
+        <p>Most speed reports show a green score on office Wi-Fi while customers wait on 3G. I measure on real phones and real networks, then fix what they feel.</p>
+        <a class="btn" href="#contact">Request an audit</a>
+      </div>
+    </div>
+
+    <section id="results">
+      <div class="wrap">
+        <span class="kicker">Measured</span>
+        <h2>Typical results</h2>
+        <p class="lead">Averages from twelve audits in 2025 and 2026.</p>
+        <div class="results">
+          <div class="result"><strong>4.1s</strong><span>faster first load on 3G</span></div>
+          <div class="result"><strong>62%</strong><span>smaller pages</span></div>
+          <div class="result"><strong>+18</strong><span>Lighthouse points</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cases">
+      <div class="wrap">
+        <span class="kicker">Past work</span>
+        <h2>Case studies</h2>
+        <p class="lead">Three sites, three different causes.</p>
+        <div class="cases">
+          <div class="case"><h3>Online electronics shop</h3><p>Product photos were 4 MB each. Resized and served in modern formats; the home page went from 11 MB to 900 KB.</p></div>
+          <div class="case"><h3>Bank branch locator</h3><p>A map library loaded on every page. Now it loads only on the locator page.</p></div>
+          <div class="case"><h3>News site</h3><p>Seven tracking scripts blocked the first paint. Four were unused and removed.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <span class="kicker">Next step</span>
+        <h2>Request an audit</h2>
+        <p class="lead">Send your site address. You get a written report with the five fixes that matter most, in Arabic or English.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">© 2026 Khaled Abushaala · Tripoli</div></footer>
+<script src="zones.js"></script>
+<script src="pins.js"></script>
+</body>
+</html>

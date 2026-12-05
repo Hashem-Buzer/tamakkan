@@ -35,13 +35,18 @@
   #sp-done{position:fixed;z-index:100000;inset:0;background:#000a;display:grid;place-items:center}
   #sp-done div{background:#fff;color:#111;font:16px system-ui;padding:28px 32px;border-radius:18px;max-width:380px;text-align:center}
   #sp-done b{display:block;font-size:22px;margin-bottom:8px}
+  #sp-list{position:fixed;z-index:99999;right:16px;top:16px;width:290px;background:#111;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:14px 16px;border-radius:14px;box-shadow:0 10px 36px #0006}
+  #sp-list h4{margin:0 0 8px;font-size:15px;color:#fff} #sp-list .it{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #333}
+  #sp-list .it span{flex:1} #sp-list .it.found span{color:#7ee2b8;text-decoration:line-through} #sp-list .it.missed span{color:#ff8fa8}
+  #sp-list button{font:600 12px system-ui;border:0;border-radius:999px;padding:5px 10px;background:#ffd166;color:#111;cursor:pointer}
+  .sp-flash{outline:4px dashed #ffd166 !important;outline-offset:6px;transition:outline-color .3s}
   #sp-gh{display:inline-block;background:#ffd166;color:#111;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none;cursor:pointer}`;
   document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
 
   const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
   const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const layer = $('<div id="sp-layer"></div>'); document.body.append(layer);
-  const ui = (el) => el.closest("#sp-bar,#sp-panel,#sp-done,.sp-note,.sp-pin");
+  const ui = (el) => el.closest("#sp-bar,#sp-panel,#sp-list,#sp-done,.sp-note,.sp-pin");
 
   // anchor = element path + position inside it, so a pin follows its element when the layout changes
   const path = (el) => { const p = []; while (el && el !== document.body) { p.unshift(el.tagName.toLowerCase() + ":" + ([...el.parentNode.children].indexOf(el) + 1)); el = el.parentElement; } return p.join(">"); };
@@ -73,16 +78,24 @@
   const isOpen = (z) => !st.zones[z.rule];
   const found = () => Object.values(st.zones).filter((v) => v === "found").length;
 
-  // Every spot shows one label of an open tell plus two from one shared pool (all tells and decoys).
-  // On a tell spot that label is the tell here, on a clean spot it is any open tell, so a set never says which kind of spot it is.
-  // Fixed per spot: clicking the same element again shows the same set.
-  const optionsFor = (pin, live) => st.opts[pin.path + "|" + live.map((z) => z.rule)] ||= (() => {
-    const a = any(live.length ? live : ZONES.filter(isOpen).length ? ZONES.filter(isOpen) : ZONES).label;
-    return shuffle([a, ...shuffle(POOL.filter((l) => l !== a)).slice(0, 2)]); })();
+  // One fixed set of options on every spot: every tell on the page plus three decoys, in alphabetical order.
+  // The right answer is always there and never moves, so a wrong pick is a wrong judgement, not a missing button.
+  const OPTIONS = [...new Set([...ZONES.map((z) => z.label), ...DECOYS.slice(0, 3)])].sort((x, y) => x.localeCompare(y));
 
   const bar = $(`<div id="sp-bar"><span id="sp-count"></span><button id="sp-undo" disabled>Undo</button><button id="sp-submit" disabled>Submit</button></div>`);
   document.body.append(bar); document.body.classList.add("sp-on");
-  const redraw = () => { draw(pins);
+  // Easy mode (window.SLOP_EASY): the tells are listed up front, so the job is to locate and name them, not to guess what exists.
+  // Each open tell has a Hint button that scrolls to its section and outlines it. Hints are counted in the submission, like undos.
+  const EASY = window.SLOP_EASY, list = EASY ? $('<div id="sp-list"></div>') : null;
+  if (list) { document.body.append(list);
+    list.onclick = (e) => { const b = e.target.closest("button[data-r]"); if (!b) return;
+      const z = ZONES.find((z) => z.rule === b.dataset.r), el = document.querySelector(z.sel); if (!el) return;
+      st.hints = st.hints || {}; st.hints[z.rule] = (st.hints[z.rule] || 0) + 1; save();
+      el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("sp-flash"); setTimeout(() => el.classList.remove("sp-flash"), 2500); }; }
+  const drawList = () => { if (!list) return;
+    list.innerHTML = `<h4>Find these ${N} on the page</h4>` + ZONES.map((z) => { const r = st.zones[z.rule];
+      return `<div class="it ${r || ""}"><span>${r === "found" ? "✓ " : r === "missed" ? "✗ " : ""}${z.label}</span>${r ? "" : `<button data-r="${z.rule}">Hint</button>`}</div>`; }).join(""); };
+  const redraw = () => { draw(pins); drawList();
     const done = pins.filter((p) => p.res), wrong = done.filter((p) => p.res === "missed" || p.res === "false").length;
     bar.querySelector("#sp-count").textContent = done.length ? `Found ${found()} of ${N}` + (wrong ? ` · ${wrong} wrong` : "") : `Click the page to find ${N} tells`;
     bar.querySelector("#sp-submit").disabled = !done.length; bar.querySelector("#sp-undo").disabled = !pins.length; };
@@ -91,7 +104,7 @@
   // Ask about a pin. The question must be answered before the next pin: no free peeks at other spots' options.
   const ask = (pin) => {
     const here = zonesAt(pin), live = here.filter(isOpen), pt = place(pin) || { x: 20, y: scrollY + 20 };
-    pin.opts ||= optionsFor(pin, live); save(); redraw();
+    pin.opts = OPTIONS; save(); redraw();
     const note = $(`<div class="sp-note" style="left:${Math.min(pt.x + 14, innerWidth - 290)}px;top:${pt.y + 10}px"><p>What is wrong here?</p>
       ${pin.opts.map((o) => `<button class="opt">${o}</button>`).join("")}<button class="opt fine">Looks fine</button></div>`);
     document.body.append(note);
@@ -126,7 +139,7 @@
     pins.push(pin); ask(pin);
   }, true);
   // Undo takes back the last pin and the tell it decided. A daily activity, not an exam: undos are counted in the submission, not blocked.
-  // Options stay cached per spot, so undo and re-pin shows the same set.
+  // Every spot shows the same options, so undo and re-pin never changes them.
   bar.querySelector("#sp-undo").onclick = () => { const p = pins.pop(); if (!p) return;
     if (p.rule && st.zones[p.rule] === p.res) delete st.zones[p.rule];
     st.undos = (st.undos || 0) + 1; document.querySelector(".sp-note")?.remove(); save(); redraw(); };
@@ -135,7 +148,7 @@
   bar.querySelector("#sp-submit").onclick = () => {
     const done = pins.filter((p) => p.res), wrong = done.filter((p) => p.res === "missed" || p.res === "false").length;
     // pins is the per-pin log (t = pinned, at = answered, ms since start), so a trainer can check the totals against it
-    const sub = { t: Date.now(), run: st.id, vw: innerWidth, score: `${found()}/${N}`, wrong, undos: st.undos || 0, zones: st.zones, ms: Date.now() - st.start, pins: done };
+    const sub = { t: Date.now(), run: st.id, vw: innerWidth, score: `${found()}/${N}`, wrong, undos: st.undos || 0, hints: st.hints || {}, easy: !!EASY, zones: st.zones, ms: Date.now() - st.start, pins: done };
     localStorage.setItem(KEY, JSON.stringify([...JSON.parse(localStorage.getItem(KEY) || "[]"), sub])); // local copy
     const day = location.pathname.match(/day-\d+/)?.[0] || "day-XX";
     // GitHub's "new file" page, pre-filled. No write access? GitHub writes it to their fork and offers "Create pull request".
@@ -145,7 +158,7 @@
     window.open(url, "_blank"); // inside the click, so popup blockers allow it
     document.body.classList.remove("sp-on");
     const m = $(`<div id="sp-done"><div><b>Found ${found()} of ${N}</b>GitHub opened in a new tab. Press <b style="display:inline;font-size:inherit">Commit changes</b>, then <b style="display:inline;font-size:inherit">Create pull request</b>.<br><br><a id="sp-gh" href="${url}" target="_blank" rel="noopener">Didn't open? Click here</a></div></div>`);
-    document.body.append(m); bar.remove(); m.onclick = (e) => { if (e.target === m) m.remove(); }; // braces: returning false from onclick cancels the link
+    document.body.append(m); bar.remove(); list?.remove(); m.onclick = (e) => { if (e.target === m) m.remove(); }; // braces: returning false from onclick cancels the link
   };
 
   /* ---------- trainer view: heatmap + per-tell count ---------- */

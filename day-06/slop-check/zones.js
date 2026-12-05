@@ -18,3 +18,5 @@ window.SLOP_ZONES.splice(1, 0, { sel: "h1", rule: "extreme-negative-tracking", l
 // Generic hint (touch phones have no hover). Not clickable, so it never takes a pin.
 document.body.append(Object.assign(document.createElement("div"), { textContent: "Some tells only show when you hover.",
   style: "position:fixed;z-index:99999;left:50%;bottom:76px;transform:translateX(-50%);background:#111;color:#fff;font:600 13px system-ui,sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none" }));
+// Easy mode: the tells are listed up front with a Hint button (from Day 5 on).
+window.SLOP_EASY = true;
