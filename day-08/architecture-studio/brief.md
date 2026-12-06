@@ -16,7 +16,7 @@ Choose and price everything yourself from the provider's public price page, conv
 
 | Item | Value | Notes |
 |---|---|---|
-| Exercise exchange rate | 1 USD = 7 LYD | Use for any price in dollars |
+| Exercise exchange rate | 1 USD = 11.3 LYD | Use for any price in dollars |
 | Bookings on a busy day | About 60 | |
 | Domain .ly | 40 LYD a year | Local registrar |
 | Domain .com.ly | 15 LYD a year | Local registrar |
@@ -143,4 +143,4 @@ The tables a rule needs live in the database, not the code: spaces and their cap
 
 ## Submit
 
-A pull request with `day-08/architecture-studio/<your-github-username>/design.md`, copied from [template.md](template.md) in this folder. On your own today. The steps and the rules for your agent are in [README.md](README.md).
+A pull request with `day-08/architecture-studio/<your-github-username>/design.md`, copied from [template.md](template.md) in this folder. On your own today. The goal and the limits for your agent are in [README.md](README.md).

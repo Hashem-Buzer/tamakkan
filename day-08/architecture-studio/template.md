@@ -42,7 +42,7 @@ erDiagram
 | | | | | |
 | **Total** | | | | |
 
-Budgets: 5,000 LYD to build, 200 LYD a month. 1 USD = 7 LYD.
+Budgets: 5,000 LYD to build, 200 LYD a month. 1 USD = 11.3 LYD.
 
 ## 5. When it fails
 

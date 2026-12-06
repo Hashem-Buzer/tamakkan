@@ -30,6 +30,6 @@ Brain Thought: requirements will change. Build small modules from the smallest p
 
 **Ship it:** the booking form stores bookings through a validated REST endpoint, never past capacity.
 
-**Architecture studio (on your own):** give [the steps](architecture-studio/README.md) to your agent, read [the brief](architecture-studio/brief.md), copy [the template](architecture-studio/template.md) to `architecture-studio/<your-github-username>/design.md` and open a pull request.
+**Architecture studio (on your own):** give [the goal and limits](architecture-studio/README.md) to your agent with [the brief](architecture-studio/brief.md). Your `design.md` follows [the template](architecture-studio/template.md) and goes in `architecture-studio/<your-github-username>/`, in one pull request.
 
 **Submit:** put your work in `day-08/<activity>/<your-github-username>/` and open a pull request. In Claude Code, ask: "submit my day 8 work".
