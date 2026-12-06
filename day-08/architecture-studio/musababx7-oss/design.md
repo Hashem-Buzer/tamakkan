@@ -14,8 +14,8 @@ Every feature in my Day 3 PRD that the brief does not ask for, and where it live
 | Lockers for Advanced and Ultimate | `lockers` + `subscriptions.locker_id`, same one-at-a-time constraint as desks |
 | Who sees the ID number | `user.national_id_enc` (encrypted) + `user.national_id_last4`. API rule: manager gets the full number, reception the last 4 digits, the subscriber only their own. Every full view writes an `audit_log` row |
 | Platform account: email and phone, code by WhatsApp or SMS, the user picks the channel | Better Auth (`user`, `session`, `account`, `verification`) + `user.otp_channel`. The send hook calls the WhatsApp Cloud API or Resala |
-| Attendance check-in, separate from the account login: NFC on the phone, or a one-time QR that changes every 30 s | `checkin_points` (the NFC tag on the reception desk), `attendance_devices` (one phone per person), `access_events`, `visits`. Page `/t` opened by the tag, page `/me/pass` shows the QR |
-| A shared account cannot get in | One active `attendance_devices` row per person; QR step used once (unique index); NFC counter must grow; one open `visits` row per person; photo on the reception screen |
+| Attendance check-in, separate from the account login: NFC on the phone, or a one-time QR that changes every 30 s | `checkin_points` (the NFC tag on the reception desk), `attendance_devices` (one phone per person), `access_events`, `visits`. Page `/t` opened by the tag, page `/me/pass` shows the QR. Each check-in is signed by the phone's attendance passkey |
+| A shared account cannot get in, even when a friend signs in with your password | Check-in needs the attendance passkey, not the password: a WebAuthn key created inside the phone when reception activates it, after checking the ID and taking the photo. It never leaves the phone's secure chip and unlocks only with the owner's fingerprint, face or phone PIN, so signing in to the account on another phone gives bookings but no check-in. A new phone means a new activation at reception, which revokes the old key. One active `attendance_devices` row per person; QR step used once (unique index); NFC counter must grow; one open `visits` row per person; photo on the reception screen |
 | Sharing penalty: warning, then 7-day suspension, then cancellation without refund | `sharing_strikes` + `user.status`, `user.suspended_until` |
 | Reception cancels or extends a booking when the space is free | `PATCH /api/v1/bookings/:id` (role reception). An extension re-runs the `EXCLUDE` check. Nothing is deleted: status becomes `cancelled` |
 | Reception records cash only for bookings whose owner chose cash | `bookings.payment_method = 'cash'`; a trigger refuses a cash `payments` row for any other booking. Cash needs a staff member, an open shift and a receipt number |
@@ -86,7 +86,7 @@ flowchart TB
     WORKER -->|"every night"| B2
 ```
 
-**Why this check-in fits.** The client left check-in open and asked that reception checks people in. The person taps their phone on the tag at the desk (or shows the QR), and reception sees their photo and confirms. Signing in to the platform and proving you are in the room are separate: the account uses email, phone and a code; attendance uses something that only works at the desk and only once, so a screenshot or a forwarded link does not get a second person in. No turnstile is needed, which keeps the build budget for the essentials.
+**Why this check-in fits.** The client left check-in open and asked that reception checks people in. The person taps their phone on the tag at the desk (or shows the QR), and reception sees their photo and confirms. Signing in to the platform and proving you are in the room are separate: the account uses email, phone and a code; attendance uses something that only works at the desk and only once, so a screenshot or a forwarded link does not get a second person in. Giving a friend your password does not help either: check-in is signed by a passkey that lives only in your activated phone and opens with your fingerprint or face. No turnstile is needed, which keeps the build budget for the essentials.
 
 ## 2. Stack
 
@@ -98,6 +98,7 @@ flowchart TB
 | Platform | Next.js (React, TypeScript) | One codebase for the subscriber, reception and manager pages. Widely known, so the next developer finds help easily |
 | API | Hono + Zod inside the Next.js project, under `/api/v1`, with an OpenAPI document | The pages call the same API a future mobile app would call. Zod checks every input |
 | Account sign-in | Better Auth: email, phone number, OTP, admin roles | Plugins make later additions small: Google sign-in or two-step codes are a plugin, not a rewrite |
+| Attendance passkey | WebAuthn through SimpleWebAuthn, in our own `attendance_devices` table, not in Better Auth | Kept apart from account sign-in on purpose: the password opens the account, only the passkey on the activated phone checks a person in. Free, built into iPhone and Android browsers |
 | Verification codes | WhatsApp Cloud API (Meta) or Resala SMS, the user picks | WhatsApp is cheaper and common; SMS reaches phones without WhatsApp. Both sit behind one `sendCode(channel)` interface |
 | Database | PostgreSQL 18 + Drizzle | `EXCLUDE` constraints stop double booking inside the database. Drizzle migrations can hold that raw SQL |
 | Jobs | pg-boss (queue inside PostgreSQL) | No extra service to run or pay for |
@@ -279,7 +280,9 @@ erDiagram
     attendance_devices {
         uuid id PK
         text user_id FK "one active per person"
-        text device_key_hash
+        text passkey_credential_id UK "WebAuthn, created at activation"
+        bytea passkey_public_key "the private key never leaves the phone"
+        bigint passkey_sign_count
         bytea qr_secret_enc "for the 30 s QR"
         text activated_by FK "reception"
         timestamptz revoked_at
@@ -373,7 +376,7 @@ erDiagram
 | `payments` | DPay webhook (online), reception (cash), manager (refunds) | DPay rows are confirmed only after the API re-reads the session. Cash is allowed only when the booking's `payment_method = 'cash'`, with staff, open shift and receipt number. Never deleted |
 | `shifts` | Reception opens and closes | Counted cash is compared with the cash payments of the shift |
 | `usage_entries` | API (room bookings), reception (print pages) | Balance = copied quota minus usage in the subscription period; nothing rolls over |
-| `attendance_devices` | Reception, when it activates the phone after checking the ID and taking the photo | One active device per person (partial unique index) |
+| `attendance_devices` | Reception, when it activates the phone after checking the ID and taking the photo | One active device per person (partial unique index). The passkey is created only on the reception activation screen; every check-in must carry a valid passkey signature for that device |
 | `checkin_points` | Manager | The tag counter only grows: a tap with an old counter is a copied link and is refused |
 | `access_events` | API on every tap, scan or manual entry | `client_event_id` unique; `(attendance_device_id, qr_step)` unique, so a QR works once. A manual entry needs a staff member and a reason |
 | `visits` | API from granted events; the worker at closing | One open visit per person (partial unique index on `user_id` where `checkout_at` is null). This is the daily attendance report the client asked for |
