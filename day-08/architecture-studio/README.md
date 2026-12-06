@@ -22,8 +22,9 @@ You design the architecture of 360 Space from **your own Day 3 PRD**. Give this 
 - Write only inside `day-08/architecture-studio/<your-github-username>/`. Never edit `brief.md`, `template.md` or another trainee's folder. One person, one folder: that is what prevents conflicts.
 - One file: `design.md`. Keep the template's headings and their order.
 - Diagrams are Mermaid code blocks, so GitHub draws them.
-- Box 0 lists every feature the PRD adds to the brief (plans, meeting-room hours, who sees the ID number, and the rest) and where each one lives.
+- Box 0 lists every feature the PRD adds to the brief (plans, meeting-room hours, who sees the ID number, how subscribers check in, and the rest) and where each one lives.
 - Spaces, capacities and subscribers are data the admin enters, never values fixed in the code.
+- How subscribers check in comes from your PRD. The client left it open, so pick a method and explain why it fits.
 - Prices come from the provider's public price page, in LYD at 1 USD = 7 LYD, with the source in the table. Domain prices are in the brief.
 - Both totals stay within budget: 5,000 LYD to build, 200 LYD a month.
 - Don't copy our architecture. Yours must show where your PRD's extra features live.
