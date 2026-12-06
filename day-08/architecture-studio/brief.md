@@ -37,7 +37,7 @@ flowchart TB
 
     subgraph VPS["Libyan Spider VPS Opiliones+ · Tripoli data centre · Docker Compose"]
         direction TB
-        CADDY["<b>Caddy</b><br/>web server in front: HTTPS certificate<br/>for 360space.ly (as in Super Fit)"]
+        CADDY["<b>Caddy</b><br/>web server in front: HTTPS certificate<br/>for 360space.ly"]
         subgraph APP["Next.js app · React + TypeScript · Bun"]
             direction LR
             PAGES["<b>Pages</b><br/>/book · /my-bookings<br/>/reception · /admin<br/>TanStack Query"]
