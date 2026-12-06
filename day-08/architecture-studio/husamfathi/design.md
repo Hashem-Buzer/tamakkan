@@ -16,6 +16,7 @@ Every feature in my Day 3 PRD that the brief does not ask for, and where it live
 | F11 Audit log of every check-in, edit, approval, rejection and deletion; no role can change it | `audit_log` · trigger rejects UPDATE and DELETE |
 | F12 Roles admin, coordinator, receptionist, M&E; a receptionist reaches only the desk pages; admins need a 2-step login | Supabase Auth with TOTP · `profiles.team_role` · Row Level Security on every table |
 | F13 Identity check per session: basic, photo or ID; photos 50 KB or less, never exported, deleted 30 days after the program | `sessions.identity_level` · `photos.delete_after` · pg_cron nightly purge |
+| F14 Self check-in: the attendee scans a door QR from their own account; the QR changes every 30 seconds; every accepted and rejected try is saved | `sessions.check_in_mode` (desk_scan / self_scan) · `/door/:session` screen · `door-code` and `door-check-in` Edge Functions · `check_in_attempts` |
 
 ## 1. Diagram
 
@@ -30,7 +31,7 @@ flowchart TB
     end
 
     subgraph HOST["Vercel or Firebase Hosting · static files"]
-        WEB["<b>React app</b> · Vite · TypeScript · Arabic RTL<br/>/register · /pass · /book · /my-bookings<br/>/desk · /admin · /reports"]
+        WEB["<b>React app</b> · Vite · TypeScript · Arabic RTL<br/>/register · /pass · /book · /my-bookings<br/>/desk · /door · /admin · /reports"]
     end
 
     subgraph SUPA["Supabase"]
@@ -40,7 +41,7 @@ flowchart TB
             direction LR
             REST["<b>Auto REST API</b><br/>read lists · admins edit<br/>spaces, prices, programs, sessions<br/>Row Level Security on every table"]
             RPC["<b>Database functions</b> · supabase.rpc<br/>create_booking · approve_booking<br/>register · approve_registration<br/>check_in · search_attendees<br/>add_walk_in · import_list"]
-            EDGE["<b>Edge Functions</b> · supabase.functions.invoke<br/>send-pass-email<br/>payment-webhook"]
+            EDGE["<b>Edge Functions</b> · supabase.functions.invoke<br/>send-pass-email · payment-webhook<br/>door-code · door-check-in"]
         end
         CRON["<b>pg_cron</b><br/>every 5 min: release unpaid holds<br/>every night: delete old photos"]
         DB[("<b>PostgreSQL</b><br/>tables in section 3<br/>audit_log written by triggers")]
@@ -61,6 +62,10 @@ flowchart TB
     EDGE -->|"booking approved"| DB
     EDGE --> MAIL
     CRON --> DB
+    DOOR["<b>Door screen</b> · tablet or TV at the entrance<br/>/door/:session · QR changes every 30 s"]
+    DOOR -->|"new code every 30 s"| EDGE
+    WEB -->|"door-check-in: accepted or rejected"| EDGE
+    ATT -.->|"self check-in: scans the door QR<br/>from own account"| DOOR
 ```
 
 | Endpoint | Kind | Who calls it | What it does |
@@ -77,6 +82,8 @@ flowchart TB
 | `import_list` | Database function | Coordinator | Saves the rows read from Excel in the browser; bad mobile numbers come back as errors |
 | `send-pass-email` | Edge Function | Called after approval | Sends the pass link by email |
 | `payment-webhook` | Edge Function | The payment gateway | Marks the payment paid and approves the booking |
+| `door-code` | Edge Function | The door screen, every 30 seconds | Makes a signed code for the session, valid for 60 seconds |
+| `door-check-in` | Edge Function | Attendee, after scanning the door QR | Checks the code is fresh, the session is open, the registration is approved and not checked in yet. Saves the try in `check_in_attempts`; if accepted, adds `check_ins` with `self_scan` |
 
 ## 2. Stack
 
@@ -133,6 +140,8 @@ erDiagram
     sessions ||--o{ registrations : has
     registrations ||--o| passes : gets
     registrations ||--o| check_ins : "checked in once"
+    profiles ||--o{ check_in_attempts : "tries"
+    sessions ||--o{ check_in_attempts : "tried at"
     profiles ||--o{ photos : "photo of"
     profiles ||--o{ audit_log : "acted"
 
@@ -228,6 +237,7 @@ erDiagram
         boolean approval_required
         text walk_in_rule "allowed, needs_approval, blocked"
         text identity_level "basic, photo, id"
+        text check_in_mode "desk_scan, self_scan"
     }
     registrations {
         uuid id PK
@@ -247,7 +257,7 @@ erDiagram
         uuid id PK
         uuid registration_id FK, UK "one check-in per registration"
         timestamptz checked_in_at
-        text method "scan, manual"
+        text method "scan, manual, self_scan"
         text proof "pass, phone, code, id"
         uuid staff_id FK
     }
@@ -257,6 +267,14 @@ erDiagram
         uuid program_id FK
         bytea image "50 KB max, never exported"
         timestamptz delete_after
+    }
+    check_in_attempts {
+        uuid id PK
+        uuid profile_id FK
+        uuid session_id FK
+        timestamptz attempted_at
+        text result "accepted, rejected"
+        text reason "not_registered, not_approved, wrong_session, already_checked_in, code_expired, session_not_open"
     }
     audit_log {
         bigint id PK
@@ -281,7 +299,8 @@ erDiagram
 | `programs`, `sessions` | Coordinator | Capacity, walk-in rule and identity level set per session |
 | `registrations` | `register`, `add_walk_in`, `import_list` | One registration per person per session |
 | `passes` | `approve_registration` | Token and short code unique; a revoked pass is refused |
-| `check_ins` | `check_in` | One check-in per registration (`registration_id` unique) |
+| `check_ins` | `check_in`, `door-check-in` | One check-in per registration (`registration_id` unique) |
+| `check_in_attempts` | `door-check-in` only | Every self check-in try is kept, accepted or rejected, with the reason |
 | `photos` | `check_in` at Photo level | Seen only by the desk and admins; deleted by pg_cron after `delete_after` |
 | `audit_log` | Database triggers only | Nobody can edit or delete a row |
 
