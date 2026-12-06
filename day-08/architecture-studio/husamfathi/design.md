@@ -90,7 +90,7 @@ flowchart TB
 | Edge Functions | Supabase | Custom code that needs a secret or an outside service: send the pass email, receive the payment gateway's confirmation |
 | pg_cron | Supabase Postgres | Scheduled jobs: delete photos 30 days after a program ends |
 | Tailwind CSS + shadcn/ui (RTL on) | The browser | Arabic first, right to left, ready-made accessible components |
-| i18next | The browser | Arabic and English texts, with an English toggle |
+| i18next | The browser | The screens in Arabic and English, with a language toggle. Data is saved once, as the user entered it: no `_ar` and `_en` columns |
 | TanStack Query | The browser | Loads and saves data with loading, error and success states, and refreshes the live dashboard every few seconds |
 | React Router | The browser | Pages: `/register`, `/pass`, `/book`, `/desk`, `/admin`, `/reports` |
 | React Hook Form + Zod | The browser | Forms check every field and show the error next to it, before anything is sent |
@@ -143,8 +143,7 @@ erDiagram
     }
     profiles {
         uuid id PK, FK "same id as auth.users"
-        text full_name_ar
-        text full_name_en
+        text full_name "as the user typed it, Arabic or English"
         text normalized_name "for Arabic search"
         text phone "+2189XXXXXXXX"
         text gender
@@ -162,8 +161,7 @@ erDiagram
     }
     organizations {
         uuid id PK
-        text name_ar
-        text name_en
+        text name "as entered, Arabic or English"
         text status "pending, verified, rejected"
         uuid created_by FK
         uuid verified_by FK
@@ -178,7 +176,7 @@ erDiagram
         uuid id PK
         uuid parent_id FK "the room a seat is in"
         text kind "room, meeting_room, desk, seat"
-        text name_ar
+        text name "as entered, Arabic or English"
         integer capacity "above 0"
         text rentable_to "org_only, individual, both"
         boolean active
@@ -216,7 +214,7 @@ erDiagram
     programs {
         uuid id PK
         uuid org_id FK "empty = Tanmia360 program"
-        text name_ar
+        text name "as entered, Arabic or English"
         date start_date
         date end_date
     }
