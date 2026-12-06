@@ -2,30 +2,36 @@
   "name": "space-360",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:check": "node --env-file=.env scripts/db-check.mjs",
+    "check": "biome check && tsc --noEmit",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit",
+    "db:check": "node --env-file=.env lib/scripts/db-check.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.6",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "postgres": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^24",
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
-    "@types/react-dom": "^19",
+    "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",
-    "typescript": "^5.9"
+    "typescript": "^5.9.3"
   }
 }
