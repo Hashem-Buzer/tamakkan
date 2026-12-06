@@ -56,6 +56,3 @@ One thing I chose not to build or buy, and why:
 
 One thing my agent proposed that I changed, and why:
 
-## 8. Change request
-
-Filled after minute 48, in a second commit on the same pull request. Is it in scope? What would change in this design, and what would it cost?

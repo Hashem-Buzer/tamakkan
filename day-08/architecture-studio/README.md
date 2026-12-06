@@ -13,9 +13,9 @@ You design the architecture of 360 Space from **your own Day 3 PRD**. Give this 
 2. Find the PRD you wrote on Day 3 and give it to your agent.
 3. Get your GitHub username: `gh api user -q .login`.
 4. Copy `template.md` to `day-08/architecture-studio/<your-github-username>/design.md`. Example: `day-08/architecture-studio/hudaomar/design.md`.
-5. Fill boxes 0 to 7 with your agent. Leave box 8 empty until the trainer gives the change request.
-6. **Pull request open by minute 45.** In Claude Code: "submit my day 8 architecture studio".
-7. At minute 48, fill box 8 and push it to **the same branch**. Never open a second pull request.
+5. Fill boxes 0 to 7 with your agent.
+6. **Pull request open by minute 50.** In Claude Code: "submit my day 8 architecture studio".
+7. Changes after that go to **the same branch**. Never open a second pull request.
 
 ## Rules for your agent
 
