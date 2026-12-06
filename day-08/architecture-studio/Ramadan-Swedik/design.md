@@ -138,6 +138,13 @@ sequenceDiagram
 
 **ID choice:** `uuid` (v7) for our tables. It's ordered by time so inserts stay fast, and it can't be guessed in a URL. Better Auth's own tables keep its `text` ids.
 
+**Check-in choice: a rotating QR on the subscriber's phone.** The client left check-in open; my PRD chose this, and here is why it fits:
+- **No biometrics.** The client ruled out face and fingerprint, and many subscribers, especially women, won't share them.
+- **The receptionist prefers QR**, as they said in the meeting.
+- **It can't be shared.** The code changes every 30 seconds and works on one approved phone only, so a screenshot or a forwarded code fails. A card (NFC) can be lent, so it stays an optional phase 2.
+- **It survives the venue's weak internet.** The phone makes the code offline, and the gate checks it from its cache.
+- **Nothing to buy per person.** About 120 subscribers already carry phones; there are no cards to print or replace.
+
 ## 3. Data
 
 ### 3a. ERD: what the business stores
@@ -482,7 +489,7 @@ Each scan is kept on the tablet and sent with `POST /scan-sync` when the connect
 
 What doesn't work offline: new bookings and payments, and the reception screen shows a clear banner saying so.
 
-**Load:** average days peak from 10:00 to 14:00 and 16:00 to 18:00, and Saturdays are full. A full Saturday is still a few dozen scans an hour, which one small VPS handles easily. The limit to watch is email: the free Resend plan sends 100 a day, so only the "time ended" message goes by email, and the 15-minute warning goes by Web Push.
+**Load:** the brief's busy day is about 60 bookings. With an entry and an exit scan each, that's about 120 scans a day. Average days peak from 10:00 to 14:00 and 16:00 to 18:00, and Saturdays are full. Even then it's a few dozen scans an hour, which one small VPS handles easily. The limit to watch is email: the free Resend plan sends 100 a day, so only the "time ended" message goes by email, and the 15-minute warning goes by Web Push.
 
 ## 6. Not built
 
