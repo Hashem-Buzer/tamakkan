@@ -28,6 +28,7 @@ Every feature in my Day 3 PRD that the brief does not ask for, and where it live
 | Minors with guardian consent | `user.guardian_name`, `user.guardian_phone`, `user.guardian_consent_at` |
 | Electronic contract | `contract_versions`; `subscriptions.contract_version_id` + `contract_accepted_at` |
 | Cash shifts | `shifts`: expected cash vs counted cash at closing |
+| Who is inside the space right now | `visits` rows with `checkout_at` null, one per person. Page `/reception/now` and a panel on `/admin`: the count against total capacity, names with photo and check-in time, and a "Check out" button for anyone who left without tapping (writes `checkout_type = 'staff'`). Auto check-out at closing clears the rest |
 | Reception works without internet | `/reception` is a PWA; events queue in the browser with a `client_event_id`, unique in `access_events`, so a resend never doubles |
 | Audit trail | `audit_log`, append-only by trigger. Bookings, payments and visits cannot be deleted |
 
