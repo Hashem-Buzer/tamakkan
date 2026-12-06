@@ -30,7 +30,7 @@ export default function BookPage() {
     setBooked(true)
   }
 
-  if (booked) return <p>Booked! Show your QR at reception.</p>
+  if (booked) return <p>Booked! See you at reception.</p>
 
   return (
     <form onSubmit={onSubmit} style={{ display: 'grid', gap: 12 }}>
