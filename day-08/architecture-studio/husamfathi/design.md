@@ -285,6 +285,29 @@ erDiagram
 | `photos` | `check_in` at Photo level | Seen only by the desk and admins; deleted by pg_cron after `delete_after` |
 | `audit_log` | Database triggers only | Nobody can edit or delete a row |
 
+**Decisions behind the tables**
+
+| # | Decision |
+|---|---|
+| D1 | One account for everyone: attendees, org members and Tanmia360 staff. The registration form is the sign-up form. Supabase Auth keeps the login in `auth.users`; everything else about the person is in `profiles`, with the same id |
+| D2 | Staff are users with `is_team_member = true` and a `team_role`. There is no separate staff table |
+| D3 | Families share phones (PRD F1), so a phone number alone is not unique. A person is unique on (`phone`, `normalized_name`); email is unique when it is given |
+| D4 | Names are saved once, as the user typed them, in Arabic or English. The screens switch language; the data does not need `_ar` and `_en` columns |
+| D5 | Rooms, meeting rooms, desks and seats are all rows in `spaces`. A seat or desk can sit inside a room through `parent_id` |
+| D6 | The admin sets prices per space and per period (hour, day, month) in `space_prices`. Money is `numeric(12,3)` in LYD, because a dinar has 1,000 dirhams |
+| D7 | A booking covers one period. A monthly desk is one booking per month; renewing makes the next booking |
+| D8 | An org event is a booking with `is_event = true`, and its session points to that booking |
+| D9 | An invitation to an event is a registration with `source = invite` and `status = invited`, not a separate table |
+| D10 | Organizations start `pending`. Only a `verified` org can book an org-only space |
+
+**How a booking gets approved**
+
+| Payment method | Starts as | Becomes `approved` when |
+|---|---|---|
+| `online` | `pending_payment` | the payment gateway confirms the payment (`payment-webhook`). If `hold_expires_at` passes first, pg_cron cancels it and frees the space |
+| `cash` | `pending_approval` | an admin approves it; reception records the cash in `payments` |
+| `free` (the org covers the cost, or it is waived) | `pending_approval` | an admin approves it |
+
 ## 4. Cost
 
 | Item | Quantity | Build (LYD) | Per month (LYD) | Price source |
