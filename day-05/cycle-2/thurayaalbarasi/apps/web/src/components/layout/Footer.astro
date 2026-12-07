@@ -1,0 +1,18 @@
+---
+/**
+ * Site footer on the grey band: back-to-top bump, copyright and footer links.
+ * Each part is its own component in ./footer/.
+ */
+import Container from "@/components/shared/Container.astro";
+import BackToTop from "./footer/BackToTop.astro";
+import Copyright from "./footer/Copyright.astro";
+import FooterNav from "./footer/FooterNav.astro";
+---
+
+<footer class="relative mt-auto border-t border-line bg-band">
+  <BackToTop />
+  <Container size="wide" class="flex flex-col items-center gap-6 pt-14 pb-10 text-center md:flex-row md:justify-between md:pt-12 md:text-left">
+    <Copyright />
+    <FooterNav />
+  </Container>
+</footer>

@@ -1,0 +1,10 @@
+---
+/** Copyright line: year, name, role and location from site.js. */
+import { site } from "@/data/site.js";
+
+const { class: className = "" } = Astro.props;
+---
+
+<p class:list={["text-sm text-muted-ink", className]}>
+  &copy; {site.copyrightYear} {site.name}. Freelance {site.role.toLowerCase()} from {site.location}.
+</p>

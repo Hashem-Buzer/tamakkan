@@ -1,0 +1,28 @@
+---
+/**
+ * Round social icon links (GitHub, LinkedIn, Email) for the dark header.
+ * Props:
+ *  - variant: "bar" (small, in the top bar) | "menu" (larger, in the mobile menu)
+ *  - class:   extra classes on the <ul>
+ */
+import Icon from "@/components/shared/Icon.astro";
+import { externalAttrs, socialLinks } from "@/lib/nav.js";
+
+const { variant = "bar", class: className = "" } = Astro.props;
+const linkClass =
+  variant === "menu"
+    ? "flex h-11 w-11 items-center justify-center rounded-full bg-white/5 text-white/80 hover:bg-white/10 hover:text-white"
+    : "flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white";
+---
+
+<ul class:list={["flex items-center", variant === "menu" ? "gap-2" : "gap-1", className]} aria-label="Social links">
+  {
+    socialLinks.map((s) => (
+      <li>
+        <a href={s.href} class={linkClass} aria-label={s.label} {...externalAttrs(s.href)}>
+          <Icon name={s.icon} size={18} />
+        </a>
+      </li>
+    ))
+  }
+</ul>
