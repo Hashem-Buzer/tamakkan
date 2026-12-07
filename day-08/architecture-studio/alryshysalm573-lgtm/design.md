@@ -2,14 +2,16 @@
 
 ## 0. What my PRD adds
 
-Every feature in my PRD that the brief does not ask for, and where it lives in this design.
+Every feature in my PRD that the brief does not ask for, and where it lives in this design. My PRD is `PRD.md` in the `space-360` project: it was written on the Day 3 template while building Day 8, because my Day 3 PRD was not submitted.
 
 | Feature from my PRD | Where it lives (table, column, server rule, page) |
 |---|---|
+| Login with three roles: subscriber, reception, admin | Tables `user`, `session`, `account` (made by Better Auth), column `user.role`. Page `/login`. Every API route checks the role first |
+| The admin enters subscribers; nobody can sign up alone | `user` rows with `role = subscriber`, made from `/admin` through `POST /api/subscribers`. No public sign-up page |
 | A QR code for every booking, drawn from the booking id | Page `/my-bookings`. Nothing stored: the code is made from `bookings.id` |
+| A subscriber sees only their own bookings | `GET /api/bookings/mine` filters by the logged-in `user.id`. Page `/my-bookings` |
 | Reception checks in by scanning that QR code with a phone | Page `/reception`, `POST /api/check-ins`, table `check_ins` |
-| Only reception sees a subscriber's email | `GET` for today's list is used by `/reception` only. The attendance report returns names, not emails. (Without login this is not enforced yet: see section 5) |
-| A page where the subscriber sees their own bookings | Page `/my-bookings` |
+| Only reception sees a subscriber's email | `GET /api/bookings/today` answers the reception role only. The attendance report (admin) returns names, not emails |
 
 Why this check-in fits: the client left it open, with about 120 subscribers and two receptionists. A fixed QR code per booking needs no hardware and no biometric data, and the receptionist already stands at the desk with a phone.
 
@@ -22,35 +24,42 @@ title: "360 Space architecture: alryshysalm573-lgtm"
 flowchart TB
     subgraph USERS["Who uses it: a browser on a phone or a laptop"]
         direction LR
-        S["<b>Subscriber</b><br/>books a space<br/>sees bookings and QR codes"]
+        S["<b>Subscriber</b><br/>books a space<br/>sees own bookings and QR codes"]
         R["<b>Receptionist</b><br/>scans the QR code<br/>sees today's list and emails"]
-        A["<b>Manager</b><br/>manages spaces and subscribers<br/>reads the attendance report"]
+        A["<b>Manager (admin)</b><br/>manages spaces and subscribers<br/>reads the attendance report"]
     end
 
     subgraph APP["Next.js app: pages and API in one project"]
         direction TB
         subgraph PAGES["Pages: React + TanStack Query"]
             direction LR
+            P0["<b>/login</b><br/>email and password"]
             P1["<b>/book</b><br/>booking form"]
-            P2["<b>/my-bookings</b><br/>draws a QR code<br/>from the booking id"]
-            P3["<b>/reception</b><br/>phone camera reads<br/>the QR code"]
+            P2["<b>/my-bookings</b><br/>own bookings, QR code<br/>drawn from the booking id"]
+            P3["<b>/reception</b><br/>today's list, phone camera<br/>reads the QR code"]
             P4["<b>/admin</b><br/>spaces, subscribers,<br/>attendance report"]
         end
-        API["<b>Hono API + Zod</b><br/>POST /api/bookings<br/>POST /api/check-ins<br/>/api/spaces<br/>GET /api/attendance"]
+        AUTH["<b>Better Auth</b><br/>email and password<br/>role: subscriber, reception, admin<br/>no public sign-up"]
+        API["<b>Hono API + Zod</b><br/>POST /api/bookings<br/>GET /api/bookings/mine<br/>GET /api/bookings/today<br/>POST /api/check-ins<br/>/api/spaces<br/>/api/subscribers<br/>GET /api/attendance"]
     end
 
     subgraph DB["PostgreSQL 18 + Drizzle ORM"]
         direction LR
+        T0["<b>user, session, account</b><br/>Better Auth tables<br/>name, email, role"]
         T1["<b>spaces</b><br/>name, kind, capacity"]
-        T2["<b>bookings</b><br/>space, name, email, date"]
-        T3["<b>check_ins</b><br/>booking, time, receptionist"]
+        T2["<b>bookings</b><br/>space, user, date"]
+        T3["<b>check_ins</b><br/>booking, staff, time"]
     end
 
+    USERS -->|"everyone signs in first"| P0
     S --> P1
     S --> P2
     R --> P3
     A --> P4
     PAGES -->|"every page talks to the API"| API
+    API -->|"checks the role first"| AUTH
+    AUTH --> T0
+    API -->|"the admin adds subscribers: no public sign-up"| T0
     API -->|"the admin adds spaces: nothing is fixed in the code"| T1
     API -->|"book: one transaction. Lock the space row, count, insert. Full gives 409"| T2
     API -->|"check-in: is there a booking today? not checked in yet?"| T3
@@ -62,8 +71,9 @@ flowchart TB
 |---|---|---|
 | Pages: Next.js + React + TypeScript, TanStack Query | One Libyan Spider VPS (Opiliones+ Native: 2 vCPU, 2 GB RAM, 40 GB SSD) | The Day 8 starter is already built this way. One app serves the pages and the API, so there is one thing to run |
 | API: Hono + Zod | Inside the same Next.js app | Zod checks every input before it touches the database: bad data answers 400, never reaches a table |
+| Login: Better Auth (email and password, roles) | Inside the same Next.js app, tables in the same database | The client has three kinds of people who must see different things. Better Auth is free and keeps passwords as hashes, so I do not write password code myself |
 | Database: PostgreSQL 18 + Drizzle ORM | The same VPS | About 120 subscribers and about 60 bookings on a busy day is small. One server holds it. Drizzle migrations record every change to the tables |
-| HTTPS: Caddy (free, open source) | The same VPS | A phone camera in the browser only works on an HTTPS address, and the receptionist's phone scans QR codes with it |
+| HTTPS: Caddy (free, open source) | The same VPS | A phone camera in the browser only works on an HTTPS address, and login should never travel unencrypted |
 | QR code drawing: one small npm package | In the subscriber's browser | The code is drawn from the booking id, so nothing is stored. The exact package is chosen when feature F2 is built |
 
 ## 3. Data
@@ -73,9 +83,31 @@ flowchart TB
 title: "360 Space database: alryshysalm573-lgtm"
 ---
 erDiagram
+    user ||--o{ session : "signs in"
+    user ||--o{ account : "password hash lives in"
+    user ||--o{ bookings : "makes"
     spaces ||--o{ bookings : "is booked in"
     bookings ||--o| check_ins : "is checked in once"
+    user ||--o{ check_ins : "staff who checked in"
 
+    user {
+        text id PK
+        text name
+        text email UK
+        text role "subscriber, reception, admin"
+        timestamp createdAt
+    }
+    session {
+        text id PK
+        text userId FK
+        text token UK
+        timestamp expiresAt
+    }
+    account {
+        text id PK
+        text userId FK
+        text password "hash, never the password"
+    }
     spaces {
         integer id PK "auto-increment"
         text name "set by the admin"
@@ -87,8 +119,7 @@ erDiagram
     bookings {
         integer id PK "auto-increment"
         integer spaceId FK "must be a real space"
-        text name
-        text email "only reception sees it"
+        text userId FK "the subscriber"
         date date "one calendar day"
         timestamp createdAt
         timestamp updatedAt
@@ -96,20 +127,22 @@ erDiagram
     check_ins {
         integer id PK "auto-increment"
         integer bookingId FK "unique: one check-in per booking"
-        text receptionist "who scanned it, typed at reception"
+        text staffId FK "the receptionist who scanned it"
         timestamp checkedInAt
     }
 ```
 
-`spaces` and `bookings` are built and migrated. `check_ins` is the design for the next step.
+Built today: `spaces` and `bookings`. The built `bookings` still has `name` and `email` columns; a migration will replace them with `userId` once login exists. Not built yet: `user`, `session`, `account`, `check_ins`, login, and every page except `/book`. This section is the design.
 
 | Table | Who writes it | The rule it holds |
 |---|---|---|
-| `spaces` | The manager, from `/admin` | Name and capacity are data the admin enters, never fixed in the code |
-| `bookings` | The subscriber, through `POST /api/bookings` | A booking needs a real space, and the space must have free capacity on that date (409 when full) |
-| `check_ins` | The receptionist, through `POST /api/check-ins` | `bookingId` is unique, so a booking is checked in once, however many times its QR code is scanned |
+| `user` | The admin, from `/admin` (subscribers, receptionists). Better Auth keeps it | `email` is unique. `role` is one of subscriber, reception, admin. There is no public sign-up |
+| `session`, `account` | Better Auth | Passwords are stored as hashes. Sessions expire |
+| `spaces` | The admin, from `/admin` | Name and capacity are data the admin enters, never fixed in the code |
+| `bookings` | A logged-in subscriber, through `POST /api/bookings` | A booking needs a real space and a real user, and the space must have free capacity on that date (409 when full) |
+| `check_ins` | A logged-in receptionist, through `POST /api/check-ins` | `bookingId` is unique, so a booking is checked in once, however many times its QR code is scanned |
 
-Ids are auto-increment integers: simple to read, enough for one center. A uuid would help only if ids were shared across systems or shown publicly.
+Ids of our own tables are auto-increment integers: simple to read, enough for one center. Better Auth makes its own text ids for `user`, `session` and `account`.
 
 ## 4. Cost
 
@@ -118,6 +151,7 @@ Ids are auto-increment integers: simple to read, enough for one center. A uuid w
 | Libyan Spider VPS, Opiliones+ Native (2 vCPU, 2 GB, 40 GB SSD), billed 170 LYD per quarter | 1 server | 170 (first quarter) | about 57 (170 / 3) | [libyanspider.com VPS page](https://libyanspider.com/virtual-private-servers/), read on 6 December 2026: "170 LYD / Quarterly" |
 | Domain `.com.ly`, per year | 1 domain | 15 | about 1 (15 / 12) | Day 8 brief, fixed numbers: local registrar, 15 LYD a year |
 | Caddy (HTTPS certificate) | 1 | 0 | 0 | Free, open-source software |
+| Better Auth (login) | 1 | 0 | 0 | Free, open-source library |
 | **Total** | | **185** | **about 58** | |
 
 Budgets: 5,000 LYD to build, 200 LYD a month. 1 USD = 11.3 LYD. Both totals stay inside them. All prices are in LYD on the provider's page, so no dollar conversion was needed.
@@ -136,10 +170,10 @@ Today the 409 rule works (tested: the fourth booking on a 3-seat space was refus
 
 One thing I chose not to build or buy, and why:
 
-Login and accounts. For 120 subscribers they would add sign-up, passwords and roles, which is a large piece of work and not what the client asked first. The cost is honest: without login, anyone who knows the address of `/admin` or `/reception` can open it, and the rule that only reception sees emails is not enforced. Accounts must be built before this goes public.
+Subscription plans and payments (Pro, Advanced, Ultimate, Daily). The 360 Space contract has them with prices, but the client's brief asks only for booking, check-in and attendance. Plans and payments need money rules, paid-until dates and receipts, which is a project of its own. The cost is that reception still records cash outside the system.
 
 ## 7. Overruled
 
 One thing my agent proposed that I changed, and why:
 
-My agent proposed using the trainer's three spaces from the starter form (Open seat, Fixed desk, Meeting room). I changed it: 360 Space has a shared workspace and halls, so the seed spaces are Shared Space, Hall and one small test room with 3 seats for the last-seat test. The capacities are sample numbers until the real ones are known.
+My agent proposed leaving login out of the design to keep it small, and noting the risk instead. I changed it: an `/admin` page that anyone with the address can open is not acceptable, and the client has three kinds of people who must see different data. Login with roles also lets the admin enter subscribers as data, which the brief requires.
