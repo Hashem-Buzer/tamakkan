@@ -12,7 +12,7 @@ Every feature in my PRD that the brief does not ask for, and where it lives in t
 | A subscriber sees only their own bookings | `GET /api/bookings/mine` filters by the logged-in `user.id`. Page `/my-bookings` |
 | Reception checks in by scanning that QR code with a phone | Page `/reception`, `POST /api/check-ins`, table `check_ins` |
 | Only reception sees a subscriber's email | `GET /api/bookings/today` answers the reception role only. The attendance report (admin) returns names, not emails |
-| Every page in Arabic and English, Arabic laid out right to left | All five pages. The text of each page lives in one file per language, so no page has words fixed in its code. No table: the choice of language is not stored yet (see Assumptions) |
+| Every page in Arabic and English, Arabic laid out right to left | All five pages. The text of each page lives in one file per language, so no page has words fixed in its code. No table: where the chosen language is remembered is not decided yet |
 
 Why this check-in fits: the client left it open, with about 120 subscribers and two receptionists. A fixed QR code per booking needs no hardware and no biometric data, and the receptionist already stands at the desk with a phone.
 
@@ -191,22 +191,6 @@ Not filled yet. This section asks me to judge a second quote, and no second quot
 Added after the twist: what breaks, and the fix.
 
 Not filled yet. No twist has been announced. When it is, I will add here what breaks in this design and the fix, on this same branch.
-
-## Assumptions and open questions
-
-What I have not confirmed. Each line is something this design depends on.
-
-| Assumption or question | Status |
-|---|---|
-| Real capacities of the spaces, and the real names of the halls | Sample numbers today. "Small Room" is invented for the 3-seat test |
-| Domain `.com.ly` | My choice, because it is the cheapest of the three in the brief. `.ly` costs 40 LYD a year |
-| Login with roles (Better Auth) | Not tried in this project yet. Needs a proof of concept: sign in as each of the three roles and open `/admin` |
-| Reading a QR code with a phone camera in the browser | Not tried yet. Needs a proof of concept on a real phone |
-| Backups | Not priced and not designed yet |
-| Arabic and English interface | Decided to have both. Not tried in this project yet. Not decided: where a person's chosen language is remembered, and who writes and checks the Arabic text |
-| My Day 3 PRD | Not submitted. This design uses `PRD.md`, written on the Day 3 template while building Day 8 |
-| How long personal data is kept, and how a subscriber's data is deleted | Not decided yet: see Privacy and data |
-| A second quote and a twist | None given yet: see sections 8 and Twist |
 
 ## Flow: from booking to check-in
 
