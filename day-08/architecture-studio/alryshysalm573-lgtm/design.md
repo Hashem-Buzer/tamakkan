@@ -202,6 +202,7 @@ What I have not confirmed. Each line is something this design depends on.
 | Reading a QR code with a phone camera in the browser | Not tried yet. Needs a proof of concept on a real phone |
 | Backups | Not priced and not designed yet |
 | My Day 3 PRD | Not submitted. This design uses `PRD.md`, written on the Day 3 template while building Day 8 |
+| How long personal data is kept, and how a subscriber's data is deleted | Not decided yet: see Privacy and data |
 | A second quote and a twist | None given yet: see sections 8 and Twist |
 
 ## Flow: from booking to check-in
@@ -244,3 +245,34 @@ sequenceDiagram
         API-->>P: 409 already checked in, or 404 no booking today
     end
 ```
+
+## Privacy and data
+
+What personal data the system keeps, and who can see it.
+
+| Data | Where it is kept | Who can see it |
+|---|---|---|
+| Name and email of every person | `user` | The admin sees all. Reception sees the email of a subscriber who booked today. A subscriber sees only their own |
+| Password | `account`, as a hash: the password itself is never stored | Nobody. Not even the admin |
+| Bookings (who booked which space on which day) | `bookings` | The subscriber sees their own. Reception sees today's. The admin sees all |
+| Check-ins (who came, when, and who checked them in) | `check_ins` | The admin, in the attendance report. The report shows names, not emails |
+
+Rules this design holds: no public sign-up, so only people the admin added can sign in. Every API route checks the role before it answers. The QR code holds only a booking id, not a name or an email.
+
+Not decided yet, and a person has to decide it: how long bookings and check-ins are kept, and how a subscriber's data is deleted if they leave. Until it is decided, nothing is deleted automatically.
+
+Not covered: the contract's ID number field. This system does not collect it. If the center wants it, who sees it must be decided first.
+
+## Build order
+
+What to build next, riskiest first, so a surprise comes early. This order is my suggestion; each step ends with a test, not with reading the code.
+
+| Step | What | Done when |
+|---|---|---|
+| 1 | Last-seat transaction on `POST /api/bookings` | 10 requests at once on a 3-seat space save exactly 3 rows, the other 7 get 409 |
+| 2 | Proof of concept: login with three roles | Each role signs in, and only the admin can open `/admin` |
+| 3 | Proof of concept: a phone reads a QR code in the browser | A real phone reads a QR code on an HTTPS address |
+| 4 | Move `bookings` from `name` and `email` to `userId`, then the booking form with server errors beside the right inputs | A real booking is saved from the form by a signed-in subscriber |
+| 5 | `check_ins`, `/reception` and the attendance report | A booking checks in once, and the report lists it by name |
+| 6 | `/admin`: spaces and subscribers as data | A new space appears in the booking form with no code change |
+| 7 | Backups, then deploy to the VPS with HTTPS | A restored backup works, and the site opens on the domain |
