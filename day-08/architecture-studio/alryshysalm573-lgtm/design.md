@@ -189,3 +189,58 @@ Not filled yet. This section asks me to judge a second quote, and no second quot
 Added after the twist: what breaks, and the fix.
 
 Not filled yet. No twist has been announced. When it is, I will add here what breaks in this design and the fix, on this same branch.
+
+## Assumptions and open questions
+
+What I have not confirmed. Each line is something this design depends on.
+
+| Assumption or question | Status |
+|---|---|
+| Real capacities of the spaces, and the real names of the halls | Sample numbers today. "Small Room" is invented for the 3-seat test |
+| Domain `.com.ly` | My choice, because it is the cheapest of the three in the brief. `.ly` costs 40 LYD a year |
+| Login with roles (Better Auth) | Not tried in this project yet. Needs a proof of concept: sign in as each of the three roles and open `/admin` |
+| Reading a QR code with a phone camera in the browser | Not tried yet. Needs a proof of concept on a real phone |
+| Backups | Not priced and not designed yet |
+| My Day 3 PRD | Not submitted. This design uses `PRD.md`, written on the Day 3 template while building Day 8 |
+| A second quote and a twist | None given yet: see sections 8 and Twist |
+
+## Flow: from booking to check-in
+
+The diagrams above show the parts. This one shows the order of steps, and what happens when the space is full.
+
+```mermaid
+---
+title: "360 Space flow: alryshysalm573-lgtm"
+---
+sequenceDiagram
+    actor S as Subscriber
+    participant P as Pages
+    participant API as Hono API
+    participant DB as PostgreSQL
+    actor R as Receptionist
+
+    S->>P: sign in, open /book
+    S->>P: pick a space and a date, press Book
+    P->>API: POST /api/bookings
+    API->>API: Zod checks the input, the role is subscriber
+    API->>DB: begin, lock the space row, count the bookings
+    alt the space has free capacity
+        API->>DB: insert the booking, commit
+        API-->>P: 201 created
+        P-->>S: Booked, the QR code is on /my-bookings
+    else the space is full on that date
+        API->>DB: rollback
+        API-->>P: 409 full
+        P-->>S: message This space is full on that date
+    end
+    Note over S,R: The subscriber arrives at 360 Space
+    R->>P: open /reception, scan the QR code
+    P->>API: POST /api/check-ins with the booking id
+    API->>DB: is there a booking today, and not checked in yet
+    alt the booking is for today and not checked in
+        API->>DB: insert the check-in
+        API-->>P: 201 checked in
+    else already checked in, or no booking today
+        API-->>P: 409 already checked in, or 404 no booking today
+    end
+```
