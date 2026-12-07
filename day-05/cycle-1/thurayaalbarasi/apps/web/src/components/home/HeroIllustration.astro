@@ -1,0 +1,42 @@
+---
+/**
+ * Hero illustration (the approved preview version): mint/plum split circle,
+ * forest disc with the "T" monogram, code brackets, a sand chart card and dots.
+ * Props:
+ *  - portrait: optional image path (e.g. "/portrait.jpg"). When set, a round
+ *              photo sits over the centre disc.
+ *  - alt:      alt text for the portrait
+ *  - class:    extra classes on the wrapper
+ */
+const { portrait = "", alt = "", class: className = "" } = Astro.props;
+---
+
+<div class:list={["relative aspect-square w-full", className]}>
+  <svg viewBox="0 0 320 320" class="h-full w-full" aria-hidden="true">
+    <circle cx="160" cy="160" r="150" class="fill-band"></circle>
+    <path d="M160 10a150 150 0 0 1 0 300z" class="fill-plum-50"></path>
+    <circle cx="160" cy="160" r="104" class="fill-brand"></circle>
+    <path d="M118 120h84v18h-32v68h-20v-68h-32z" class="fill-white"></path>
+    <circle cx="203" cy="198" r="11" class="fill-plum-300"></circle>
+    <g fill="none" class="stroke-brand" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M44 120l-16 16 16 16"></path>
+      <path d="M70 120l16 16-16 16"></path>
+    </g>
+    <rect x="238" y="98" width="46" height="30" rx="6" class="fill-sand"></rect>
+    <path d="M246 122l10-10 8 6 12-12" fill="none" class="stroke-white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+    <circle cx="72" cy="232" r="9" class="fill-forest-300"></circle>
+    <circle cx="252" cy="230" r="14" class="fill-plum-100"></circle>
+    <circle cx="252" cy="230" r="6" class="fill-plum-700"></circle>
+  </svg>
+  {
+    portrait && (
+      <img
+        src={portrait}
+        alt={alt}
+        width="400"
+        height="400"
+        class="absolute top-1/2 left-1/2 aspect-square w-2/3 -translate-x-1/2 -translate-y-1/2 rounded-full object-cover ring-4 ring-white"
+      />
+    )
+  }
+</div>

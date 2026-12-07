@@ -1,0 +1,115 @@
+---
+/**
+ * Decorative, category-specific SVG thumbnail used on case-study pages when a
+ * work entry has no `image`. Purely decorative (aria-hidden).
+ * Props:
+ *  - category: "frontend" | "desktop" | "marketing"
+ *  - class:    extra classes
+ */
+const { category = "frontend", class: className = "" } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 400 300"
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+  class:list={["h-full w-full", className]}
+>
+  {
+    category === "desktop" ? (
+      <g>
+        <rect width="400" height="300" class="fill-plum-100" />
+        <circle cx="340" cy="60" r="70" class="fill-sand" opacity="0.45" />
+        <circle cx="50" cy="270" r="60" class="fill-mint" opacity="0.6" />
+        <g class="thumb-float">
+          <rect x="70" y="58" width="260" height="184" rx="10" class="fill-white" />
+          <rect x="70" y="58" width="260" height="26" rx="10" class="fill-brand" />
+          <rect x="70" y="74" width="260" height="10" class="fill-brand" />
+          <circle cx="88" cy="71" r="4" class="fill-plum-300" />
+          <circle cx="102" cy="71" r="4" class="fill-sand" />
+          <circle cx="116" cy="71" r="4" class="fill-forest-300" />
+          <rect x="82" y="96" width="62" height="134" rx="6" class="fill-forest-50" />
+          <rect x="92" y="108" width="42" height="7" rx="3.5" class="fill-forest-300" />
+          <rect x="92" y="124" width="34" height="7" rx="3.5" class="fill-forest-200" />
+          <rect x="92" y="140" width="38" height="7" rx="3.5" class="fill-forest-200" />
+          <rect x="92" y="156" width="30" height="7" rx="3.5" class="fill-forest-200" />
+          <rect x="156" y="96" width="162" height="22" rx="5" class="fill-brand" opacity="0.9" />
+          <rect x="156" y="126" width="162" height="18" rx="4" class="fill-band" />
+          <rect x="156" y="150" width="162" height="18" rx="4" class="fill-band" />
+          <rect x="156" y="174" width="162" height="18" rx="4" class="fill-band" />
+          <rect x="164" y="132" width="60" height="6" rx="3" class="fill-stone-300" />
+          <rect x="164" y="156" width="74" height="6" rx="3" class="fill-stone-300" />
+          <rect x="164" y="180" width="52" height="6" rx="3" class="fill-stone-300" />
+          <rect x="282" y="131" width="28" height="8" rx="4" class="fill-plum-300" />
+          <rect x="282" y="155" width="28" height="8" rx="4" class="fill-forest-300" />
+          <rect x="282" y="179" width="28" height="8" rx="4" class="fill-forest-300" />
+          <rect x="250" y="204" width="68" height="20" rx="10" class="fill-plum-700" />
+        </g>
+      </g>
+    ) : category === "marketing" ? (
+      <g>
+        <rect width="400" height="300" class="fill-plum-50" />
+        <circle cx="60" cy="60" r="80" class="fill-plum-200" opacity="0.55" />
+        <circle cx="360" cy="260" r="90" class="fill-sand" opacity="0.35" />
+        <g class="thumb-float">
+          <rect x="70" y="60" width="260" height="180" rx="10" class="fill-white" />
+          <rect x="90" y="80" width="80" height="9" rx="4.5" class="fill-ink" opacity="0.8" />
+          <rect x="90" y="97" width="50" height="7" rx="3.5" class="fill-stone-300" />
+          <rect x="262" y="78" width="48" height="22" rx="11" class="fill-forest-50" />
+          <path d="M272 93l6-6 5 4 8-8" fill="none" class="stroke-brand" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="98" y="176" width="22" height="44" rx="4" class="fill-plum-200" />
+          <rect x="134" y="162" width="22" height="58" rx="4" class="fill-plum-200" />
+          <rect x="170" y="168" width="22" height="52" rx="4" class="fill-plum-300" />
+          <rect x="206" y="146" width="22" height="74" rx="4" class="fill-plum-300" />
+          <rect x="242" y="130" width="22" height="90" rx="4" class="fill-plum-500" />
+          <rect x="278" y="114" width="22" height="106" rx="4" class="fill-plum-700" />
+          <path d="M100 160 C 150 150, 190 140, 230 118 S 280 98, 300 92" fill="none" class="stroke-brand" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" />
+          <circle cx="300" cy="92" r="5" class="fill-brand" />
+        </g>
+      </g>
+    ) : (
+      <g>
+        <rect width="400" height="300" class="fill-band" />
+        <circle cx="350" cy="50" r="80" class="fill-mint" />
+        <circle cx="40" cy="250" r="70" class="fill-plum-200" opacity="0.6" />
+        <text x="372" y="282" text-anchor="end" font-family="ui-monospace, monospace" font-size="22" class="fill-brand" opacity="0.3">&lt;/&gt;</text>
+        <g class="thumb-float">
+          <rect x="70" y="56" width="260" height="188" rx="10" class="fill-white" />
+          <rect x="70" y="56" width="260" height="24" rx="10" class="fill-band" />
+          <rect x="70" y="70" width="260" height="10" class="fill-band" />
+          <circle cx="86" cy="68" r="4" class="fill-plum-300" />
+          <circle cx="100" cy="68" r="4" class="fill-sand" />
+          <circle cx="114" cy="68" r="4" class="fill-forest-300" />
+          <rect x="136" y="63" width="150" height="10" rx="5" class="fill-white" />
+          <rect x="90" y="98" width="120" height="13" rx="6.5" class="fill-brand" />
+          <rect x="90" y="120" width="140" height="7" rx="3.5" class="fill-stone-300" />
+          <rect x="90" y="133" width="110" height="7" rx="3.5" class="fill-stone-300" />
+          <rect x="90" y="152" width="62" height="20" rx="10" class="fill-plum-700" />
+          <circle cx="274" cy="134" r="38" class="fill-forest-300" opacity="0.85" />
+          <path d="M262 124l-10 10 10 10M286 124l10 10-10 10M278 120l-8 28" fill="none" class="stroke-white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="90" y="190" width="66" height="38" rx="6" class="fill-forest-50" />
+          <rect x="167" y="190" width="66" height="38" rx="6" class="fill-plum-50" />
+          <rect x="244" y="190" width="68" height="38" rx="6" class="fill-plum-100" />
+        </g>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .thumb-float {
+    transition: transform 0.5s var(--ease-out-soft);
+  }
+  :global(.group:hover) .thumb-float {
+    transform: translateY(-6px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .thumb-float {
+      transition: none;
+    }
+    :global(.group:hover) .thumb-float {
+      transform: none;
+    }
+  }
+</style>
