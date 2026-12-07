@@ -276,3 +276,40 @@ What to build next, riskiest first, so a surprise comes early. This order is my 
 | 5 | `check_ins`, `/reception` and the attendance report | A booking checks in once, and the report lists it by name |
 | 6 | `/admin`: spaces and subscribers as data | A new space appears in the booking form with no code change |
 | 7 | Backups, then deploy to the VPS with HTTPS | A restored backup works, and the site opens on the domain |
+
+## Proof table
+
+Every acceptance criterion in `PRD.md`, and the request or test that proves it. A criterion counts as done only when a request showed it. Results marked done were run on 6 December 2026, before login existed, so they do not yet check "for that subscriber".
+
+| Feature | Criterion | Proof | Status |
+|---|---|---|---|
+| F0 | Not signed in, opening a page sends the person to `/login` | Open each page with no session | Not built |
+| F0 | A subscriber opening `/admin` or `/reception` gets 403 | Sign in as a subscriber, request both | Not built |
+| F0 | A wrong password stays on `/login` with an error | Sign in with a wrong password | Not built |
+| F1 | Free capacity, valid fields: 201 and the booking is saved | `POST /api/bookings` with good input | Done: 201 |
+| F1 | Space full on that date: 409, nothing saved | Fill Small Room (3 seats), then book a fourth | Done: the fourth got 409 |
+| F1 | Missing or invalid field: 400 with the wrong fields | Request without an email, with the date `2027-13-45`, and with `{}` | Done: all three got 400 with field errors |
+| F1 | Unknown space: 400, nothing saved | `spaceId` 999 | Done: 400 |
+| F1 | 10 requests at the same moment on a 3-seat space save exactly 3 | 10 parallel requests, then count the rows | Not yet: needs the transaction lock |
+| F2 | A subscriber sees only their own bookings, each with a QR code | Two subscribers, compare their lists | Not built |
+| F3 | Scanning today's booking records one check-in with time and receptionist | Scan once, read `check_ins` | Not built |
+| F3 | Scanning again records no second check-in | Scan twice, count the rows | Not built |
+| F4 | A space the admin adds appears in the booking form with no code change | Add a space in `/admin`, reload `/book` | Not built (spaces come from a seed script today) |
+| F4 | A subscriber the admin adds can sign in and book | Add one in `/admin`, sign in as them | Not built |
+| F5 | The attendance report lists names, not emails | Open the report for a day with check-ins | Not built |
+
+Count: 4 of 14 criteria are proven today. The 10-at-once test is the next one to pass.
+
+## When it grows
+
+The brief says about 120 subscribers and about 60 bookings on a busy day. That is small, so the cheapest plan that fits is enough today. If the center grows, these are the next Libyan Spider VPS plans, from the same price page as section 4 (read on 6 December 2026). The monthly column is the quarterly price divided by 3, plus about 1.25 LYD for the domain.
+
+| Plan | Spec | Price per quarter (LYD) | About per month, with domain (LYD) | Inside the 200 LYD budget? |
+|---|---|---|---|---|
+| **Opiliones+ Native (now)** | 2 vCPU, 2 GB RAM, 40 GB SSD | 170 | 58 | Yes |
+| Araneae Native | 2 vCPU, 4 GB RAM, 40 GB SSD | 245 | 83 | Yes |
+| Araneae+ Native | 2 vCPU, 8 GB RAM, 80 GB SSD | 430 | 145 | Yes |
+
+Source: [libyanspider.com VPS page](https://libyanspider.com/virtual-private-servers/).
+
+When to move up is decided by measuring memory use and response time on the real server, not by a guess. I have measured nothing yet, so I set no number of subscribers. Moving up means a bigger plan on the same provider: the database and the app move together, so nothing in the design changes.
