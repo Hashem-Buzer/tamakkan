@@ -12,6 +12,7 @@ Every feature in my PRD that the brief does not ask for, and where it lives in t
 | A subscriber sees only their own bookings | `GET /api/bookings/mine` filters by the logged-in `user.id`. Page `/my-bookings` |
 | Reception checks in by scanning that QR code with a phone | Page `/reception`, `POST /api/check-ins`, table `check_ins` |
 | Only reception sees a subscriber's email | `GET /api/bookings/today` answers the reception role only. The attendance report (admin) returns names, not emails |
+| Every page in Arabic and English, Arabic laid out right to left | All five pages. The text of each page lives in one file per language, so no page has words fixed in its code. No table: the choice of language is not stored yet (see Assumptions) |
 
 Why this check-in fits: the client left it open, with about 120 subscribers and two receptionists. A fixed QR code per booking needs no hardware and no biometric data, and the receptionist already stands at the desk with a phone.
 
@@ -75,6 +76,7 @@ flowchart TB
 | Database: PostgreSQL 18 + Drizzle ORM | The same VPS | About 120 subscribers and about 60 bookings on a busy day is small. One server holds it. Drizzle migrations record every change to the tables |
 | HTTPS: Caddy (free, open source) | The same VPS | A phone camera in the browser only works on an HTTPS address, and login should never travel unencrypted |
 | QR code drawing: one small npm package | In the subscriber's browser | The code is drawn from the booking id, so nothing is stored. The exact package is chosen when feature F2 is built |
+| Arabic and English interface, right-to-left layout for Arabic | In the same Next.js app | The subscribers are in Benghazi and the contract is in Arabic. Page text is kept in one file per language and the page direction follows the language. The exact method is chosen when the pages are built |
 
 ## 3. Data
 
@@ -201,6 +203,7 @@ What I have not confirmed. Each line is something this design depends on.
 | Login with roles (Better Auth) | Not tried in this project yet. Needs a proof of concept: sign in as each of the three roles and open `/admin` |
 | Reading a QR code with a phone camera in the browser | Not tried yet. Needs a proof of concept on a real phone |
 | Backups | Not priced and not designed yet |
+| Arabic and English interface | Decided to have both. Not tried in this project yet. Not decided: where a person's chosen language is remembered, and who writes and checks the Arabic text |
 | My Day 3 PRD | Not submitted. This design uses `PRD.md`, written on the Day 3 template while building Day 8 |
 | How long personal data is kept, and how a subscriber's data is deleted | Not decided yet: see Privacy and data |
 | A second quote and a twist | None given yet: see sections 8 and Twist |
@@ -275,7 +278,8 @@ What to build next, riskiest first, so a surprise comes early. This order is my 
 | 4 | Move `bookings` from `name` and `email` to `userId`, then the booking form with server errors beside the right inputs | A real booking is saved from the form by a signed-in subscriber |
 | 5 | `check_ins`, `/reception` and the attendance report | A booking checks in once, and the report lists it by name |
 | 6 | `/admin`: spaces and subscribers as data | A new space appears in the booking form with no code change |
-| 7 | Backups, then deploy to the VPS with HTTPS | A restored backup works, and the site opens on the domain |
+| 7 | Arabic and English text for every page, with right-to-left layout for Arabic | Every page opens in both languages on a phone and nothing is cut off or reversed |
+| 8 | Backups, then deploy to the VPS with HTTPS | A restored backup works, and the site opens on the domain |
 
 ## Proof table
 
@@ -297,8 +301,9 @@ Every acceptance criterion in `PRD.md`, and the request or test that proves it. 
 | F4 | A space the admin adds appears in the booking form with no code change | Add a space in `/admin`, reload `/book` | Not built (spaces come from a seed script today) |
 | F4 | A subscriber the admin adds can sign in and book | Add one in `/admin`, sign in as them | Not built |
 | F5 | The attendance report lists names, not emails | Open the report for a day with check-ins | Not built |
+| F6 | Choosing Arabic shows Arabic text laid out right to left; choosing English shows English left to right | Open every page in both languages, on a phone | Not built |
 
-Count: 4 of 14 criteria are proven today. The 10-at-once test is the next one to pass.
+Count: 4 of 15 criteria are proven today. The 10-at-once test is the next one to pass.
 
 ## When it grows
 
