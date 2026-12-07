@@ -1,0 +1,56 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Same page in the other language. */
+  switchHref: string;
+}
+
+const { lang, switchHref } = Astro.props;
+const t = useTranslations(lang);
+const other: Lang = lang === 'ar' ? 'en' : 'ar';
+const here = Astro.url.pathname;
+
+const nav = [
+  { href: `/${lang}/`, label: t('nav.home') },
+  { href: `/${lang}/project/`, label: t('nav.project') },
+  { href: `/${lang}/about/`, label: t('nav.about') },
+  { href: `/${lang}/contact/`, label: t('nav.contact') },
+];
+---
+
+<header class="border-b border-base-300">
+  <nav class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+    {
+      nav.map((item) => (
+        <a
+          href={item.href}
+          aria-current={here === item.href ? 'page' : undefined}
+          class="inline-flex min-h-11 items-center hover:underline aria-[current=page]:font-bold"
+        >
+          {item.label}
+        </a>
+      ))
+    }
+    <a
+      href={switchHref}
+      lang={other}
+      data-lang={other}
+      class="lang-switch btn btn-outline ms-auto min-h-11 min-w-11"
+    >
+      {t('switch.label')}
+    </a>
+  </nav>
+</header>
+
+<script>
+  // Remember the language a visitor picks (PRD F-01).
+  document.querySelectorAll<HTMLAnchorElement>('.lang-switch').forEach((a) => {
+    a.addEventListener('click', () => {
+      try {
+        localStorage.setItem('lang', a.dataset.lang ?? 'ar');
+      } catch {}
+    });
+  });
+</script>

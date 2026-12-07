@@ -1,0 +1,42 @@
+---
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/ui';
+import { tags, type Project } from '../data/projects';
+import Tag from './Tag.astro';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<article
+  class="card border border-base-300 bg-base-100"
+  data-project
+  data-tags={project.tags.join(' ')}
+>
+  <div class="card-body gap-3">
+    <h3 class="card-title text-xl">{project.title[lang]}</h3>
+    <p class="text-base-content/70">{project.summary[lang]}</p>
+    <ul class="list-disc space-y-1 ps-5 text-sm">
+      {project.points[lang].map((point) => <li>{point}</li>)}
+    </ul>
+    <ul class="mt-1 flex flex-wrap gap-2" aria-label={t('project.tools')}>
+      {project.tags.map((tag) => (
+        <li><Tag label={tags[tag][lang]} /></li>
+      ))}
+    </ul>
+    {
+      project.url && (
+        <div class="card-actions mt-2">
+          <a href={project.url} target="_blank" rel="noopener" class="btn btn-outline btn-sm min-h-11">
+            {t('project.visit')}
+          </a>
+        </div>
+      )
+    }
+  </div>
+</article>

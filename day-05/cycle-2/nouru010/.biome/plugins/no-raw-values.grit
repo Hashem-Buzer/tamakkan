@@ -1,0 +1,7 @@
+language js
+
+// A class with a raw value in square brackets, like bg-[#7c3aed] or text-[17px], skips the theme tokens.
+or { JsStringLiteralExpression(), JsxString(), JsTemplateExpression() } as $str where {
+  $str <: r".*\b(?:bg|text|border|rounded|p|px|py|m|mx|my|gap|w|h)-\[[^\]]+\].*",
+  register_diagnostic(span=$str, message="Raw value in a class. Use a token: bg-primary, text-lg, rounded-md.", severity="error")
+}

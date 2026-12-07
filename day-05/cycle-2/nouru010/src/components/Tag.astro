@@ -1,0 +1,28 @@
+---
+// One tag. A plain label on cards; a link when used as a filter.
+interface Props {
+  label: string;
+  href?: string;
+  /** Filter only: this tag is the one selected. */
+  active?: boolean;
+  /** Filter only: the tag id the script reads ("" means all). */
+  filter?: string;
+}
+
+const { label, href, active = false, filter } = Astro.props;
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      data-filter={filter}
+      aria-current={active ? 'true' : undefined}
+      class="badge badge-lg badge-outline min-h-11 px-4 hover:badge-primary aria-[current=true]:badge-primary aria-[current=true]:badge-soft"
+    >
+      {label}
+    </a>
+  ) : (
+    <span class="badge badge-soft badge-primary">{label}</span>
+  )
+}

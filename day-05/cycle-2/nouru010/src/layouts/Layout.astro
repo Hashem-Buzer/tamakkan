@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { dir, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+}
+
+const { lang, title } = Astro.props;
+const t = useTranslations(lang);
+const other: Lang = lang === 'ar' ? 'en' : 'ar';
+
+// Same page in the other language: /ar/about -> /en/about
+const switchHref = Astro.url.pathname.replace(/^\/(ar|en)(?=\/|$)/, `/${other}`);
+---
+
+<html lang={lang} dir={dir[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" hreflang={other} href={switchHref} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap"
+    />
+    <title>{title} · {t('site.name')}</title>
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <Header lang={lang} switchHref={switchHref} />
+
+    <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+  </body>
+</html>
