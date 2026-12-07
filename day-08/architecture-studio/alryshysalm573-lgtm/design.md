@@ -177,3 +177,15 @@ Subscription plans and payments (Pro, Advanced, Ultimate, Daily). The 360 Space 
 One thing my agent proposed that I changed, and why:
 
 My agent proposed leaving login out of the design to keep it small, and noting the risk instead. I changed it: an `/admin` page that anyone with the address can open is not acceptable, and the client has three kinds of people who must see different data. Login with roles also lets the admin enter subscribers as data, which the brief requires.
+
+## 8. The other quote
+
+Its worst flaw, and what it would cost the client:
+
+Not filled yet. This section asks me to judge a second quote, and no second quote has been given to me for this exercise. I will fill it in as soon as I have one: its worst flaw, and what that flaw would cost the client in Libyan dinars.
+
+## Twist
+
+Added after the twist: what breaks, and the fix.
+
+Not filled yet. No twist has been announced. When it is, I will add here what breaks in this design and the fix, on this same branch.
