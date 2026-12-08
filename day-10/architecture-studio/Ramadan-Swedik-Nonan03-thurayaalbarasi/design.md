@@ -16,19 +16,19 @@ Every part and every link, labelled with how they connect.
 
 ```mermaid
 flowchart LR
-  subgraph USB["Main USB stick, 128 GB, exFAT, USB-A + USB-C"]
-    EXE["Windows build .exe"]
-    MACAPP["Mac app"]
-    APPIMG["Linux AppImage"]
-    BOOKS["Encrypted books file, all 25 shops"]
-    DATED["Dated copies of the books file"]
-  end
-
   subgraph SHOP["Shop: works with or without internet, never uses it"]
     ACC["Accountant with paper receipts"]
     WIN["Windows 10/11 PC"]
     MAC["Mac"]
     UBU["Ubuntu PC"]
+  end
+
+  subgraph USB["Main USB stick, 128 GB, exFAT, USB-A + USB-C"]
+    EXE["Windows build .exe"]
+    MACAPP["Mac app"]
+    APPIMG["Linux AppImage"]
+    BOOKS["Encrypted books file, all 25 shops"]
+    DATED["Numbered dated copies of the books file"]
   end
 
   subgraph HOME["Home"]
@@ -40,22 +40,23 @@ flowchart LR
     DRIVE["Google Drive folder, free 15 GB"]
   end
 
-  ACC -- "password, picks shop, types receipt totals, offline" --> WIN
-  ACC -- "password, picks shop, types receipt totals, offline" --> MAC
-  ACC -- "password, picks shop, types receipt totals, offline" --> UBU
+  ACC -- "password, picks shop, types receipt totals and the entry date, offline" --> WIN
+  ACC -- "password, picks shop, types receipt totals and the entry date, offline" --> MAC
+  ACC -- "password, picks shop, types receipt totals and the entry date, offline" --> UBU
 
-  WIN -- "USB-A plug, runs the .exe from the stick" --> EXE
-  MAC -- "USB-C plug, runs the Mac app from the stick" --> MACAPP
-  UBU -- "USB-A plug, runs the AppImage" --> APPIMG
+  WIN -- "USB-A plug, runs the .exe from the stick, no warning because it was not downloaded" --> EXE
+  MAC -- "USB-C plug, runs the Mac app from the stick, first time on each Mac: Open Anyway" --> MACAPP
+  UBU -- "USB-A plug, runs the AppImage; if blocked, copies it to the home folder and runs it there" --> APPIMG
 
   EXE -- "reads and writes" --> BOOKS
   MACAPP -- "reads and writes" --> BOOKS
   APPIMG -- "reads and writes" --> BOOKS
-  BOOKS -- "on closing, program keeps a dated copy" --> DATED
+  BOOKS -- "on closing, writes a new file then swaps it in, keeps a numbered dated copy" --> DATED
 
   BOOKS -- "copies encrypted books file when plugged in at home" --> LAP
+  LAP -- "once a week: scans the stick, copies clean builds back" --> USB
   LAP -- "Drive app uploads the folder over home internet" --> DRIVE
-  LAP -- "once a week: last week's books file plus the 3 builds" --> SPARE
+  LAP -- "once a week: last week's books file plus the 3 builds; if the main stick is lost, he works from this" --> SPARE
 ```
 
 ### His week, and the fixes
