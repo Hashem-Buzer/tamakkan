@@ -40,6 +40,18 @@ The two numbers the accountant lives on:
 3. See, for that shop, who owes it and whom it owes, right now.
 4. See any month of any shop, for the last 5 years.
 
+## What he does not want
+
+"Keep it to the books. The shops have their own ways for the rest."
+
+| Not in this program | Why |
+|---|---|
+| Inventory: stock counts, what is on the shelf | The shop owners count their own stock |
+| Invoices with items and prices per line | He enters the total of each receipt, not what was in it |
+| Payroll, salaries, staff | Not his job for these shops |
+| Tax returns | He does them separately, once a year |
+| Moving the old Excel files in | The program starts from the first month he uses it. The old files stay as they are |
+
 ## What you are designing
 
 Not the screens. The **architecture**: what parts the program has, where each part runs, where the books are kept, how the program reaches each shop computer, and what it all costs. A design that works on paper but not in this accountant's real week is a wrong design, however modern it is.
