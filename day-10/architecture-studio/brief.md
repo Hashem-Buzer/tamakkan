@@ -6,6 +6,8 @@
 |---|---|
 | Environment | Shop computers: 19 run Windows 10 or 11, 4 are Macs, 2 run Ubuntu Linux. The accountant also has a laptop at home |
 | Users | One accountant |
+| Shops | One program holds the books of all 25 shops. He picks a shop and works on it |
+| How entries get in | He types every entry by hand, from the shop's paper receipts, during his visit. No shop has a cash register or system that sends anything |
 | Data | About 25 shops, 40 to 300 entries each per month. Books are kept for 5 years |
 | What the client expects to pay | About 500 to 1,500 LYD to set up (devices and services; development is quoted separately) and up to 100 LYD a month. Outside the range is fine if you show what it buys |
 
