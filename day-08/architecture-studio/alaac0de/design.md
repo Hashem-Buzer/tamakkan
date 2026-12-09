@@ -10,11 +10,11 @@ Every feature in my Day 3 PRD that the brief does not ask for, and where it live
 | Online subscription request, contract and payment stay on paper | `subscription_requests` table from the public form; reception activates on `/reception/requests` after ticking `contractSigned` and entering `amountPaid`, `paymentMethod`, `paymentRef` on `subscriptions` |
 | Subscription valid for 30 days (Daily = 1 day) | `plans.durationDays`; `subscriptions.startsOn` / `endsOn` set by the server on activation |
 | Only an active subscriber can book | Server rule in `POST /api/bookings`: a subscription with `startsOn ≤ date ≤ endsOn` must exist, otherwise 403 |
-| Meeting-room hours (Advanced 5 h, Ultimate 20 h, Pro and Daily 0), reset every period, no carry-over | `plans.roomHours`; `bookings.startsAt` / `endsAt` for meeting rooms; server rule sums the member's room hours inside the current subscription period, over the limit → 409 |
+| Meeting-room hours (Advanced 5 h, Ultimate 20 h, Pro and Daily 0), reset every period, no carry-over | `plans.roomHours`; `bookings.startsAt` / `endsAt` for meeting rooms; server rule sums the member's room hours inside the current subscription period, over the limit → 409. See "Meeting-room hours" in section 3 |
 | QR check-in, manual search as backup | `user.qrToken` (random, unique); `/reception` scans it; `check_ins.method` = `qr` or `manual` |
 | Check-out time | `check_ins.checkedOutAt`, set by a second scan |
 | Personal locker | `subscriptions.lockerNumber` (empty = no locker) |
-| National ID number | Not stored. It stays on the paper contract only; members are identified by phone |
+| National ID number | Not stored. It stays on the paper contract only; members are identified by phone. See "Who sees what" in section 3 |
 | Arabic (RTL) and English | Translation files in the Next.js app (`next-intl`); `user.language` keeps the choice |
 | Attendance and subscriptions reports with CSV export | `/admin/reports`, read from `check_ins` and `subscriptions`; `GET /api/admin/reports/*.csv` |
 | Working hours and how far ahead members can book | `settings` table, edited by the admin; nothing fixed in the code |
@@ -56,7 +56,40 @@ flowchart TB
     CRON -->|every night| BK
 ```
 
-**Why QR check-in fits:** members already carry their phone, reception already has a laptop with a webcam, so it costs nothing extra and needs no hardware at the door. The QR code holds only a random token, not the phone number or any ID. If the scan fails, reception searches the member by phone number and the check-in is marked `manual`.
+**Why QR check-in fits:**
+- **The client asked for reception to check people in**, not a gate. The receptionist scans, so a person is always there to help.
+- **Nothing to buy.** About 120 subscribers already carry phones, and reception already has a laptop with a webcam. No cards to print, no reader at the door.
+- **Nothing private in the code.** The QR holds only a random token, not the phone number or any ID. If a code is shared or a phone is lost, reception makes a new one and the old one stops working.
+- **It still works when the scan doesn't.** Reception searches the member by phone number, and the check-in is saved with `method = manual`.
+
+### Booking the last seat
+
+The client's main complaint is two people coming for the same desk. The server makes the booking in one transaction and locks the space row, so two requests for the same space wait in line:
+
+```mermaid
+sequenceDiagram
+    participant A as Member A (phone)
+    participant B as Member B (phone)
+    participant API as Hono API
+    participant DB as PostgreSQL
+    A->>API: POST /api/bookings (desk D-12, 10 Dec)
+    B->>API: POST /api/bookings (desk D-12, 10 Dec)
+    API->>DB: begin, lock space D-12 (for update)
+    Note over DB: B's request waits here until A finishes
+    API->>DB: count bookings of D-12 on 10 Dec → 0 of 1
+    API->>DB: insert booking A, commit
+    API-->>A: 201 Created
+    API->>DB: begin, lock space D-12 (for update)
+    API->>DB: count bookings of D-12 on 10 Dec → 1 of 1
+    API->>DB: rollback
+    API-->>B: 409 Full on that date
+```
+
+Before the lock, the server checks with Zod (bad input → 400) and checks that the member has a subscription covering that date (none → 403).
+
+### Load
+
+The brief's busy day is about 60 bookings. With a check-in and a check-out scan each, that is about 120 scans a day, spread over working hours: a few requests a minute at most. One small VPS with 2 vCPU and 2 GB runs the app and the database easily. The row lock only makes requests wait when two people book the **same** space at the same moment, which takes milliseconds.
 
 ## 2. Stack
 
@@ -78,6 +111,8 @@ erDiagram
     user ||--o{ session : "logs in"
     user ||--o{ account : "password in"
     user ||--o{ subscriptions : "holds"
+    user ||--o{ subscriptions : "reception recorded"
+    user ||--o{ check_ins : "staff who checked in"
     plans ||--o{ subscriptions : "type of"
     plans ||--o{ subscription_requests : "asked for"
     user ||--o{ bookings : "makes"
@@ -180,13 +215,50 @@ erDiagram
 | `check_ins` | Reception | `bookingId` is unique, so a booking checks in once; only a booking for today |
 | `settings` | Admin | Working hours and booking window, nothing fixed in the code |
 
+**ID choice:** `uuid` for my own tables. Ids appear in URLs and API calls (`/api/bookings/<id>`), and a uuid can't be guessed, so nobody can try booking 41, 42, 43 to read other people's bookings. It also lets the server make the id before saving. Better Auth's tables (`user`, `session`, `account`) keep the `text` ids it creates itself.
+
+**Required or empty:** a column is required only if no real person can exist without it. `email` may be empty (members sign in with their phone). `startsAt` and `endsAt` are empty for seats and desks, which are booked by date. `checkedOutAt` is empty until the member leaves. `lockerNumber` is empty for plans without a locker.
+
+### Meeting-room hours: who counts them, and when
+
+- **Who:** the server, inside `POST /api/bookings`. Nothing is counted on the phone, and there is no running balance column that could drift.
+- **When:** at every meeting-room booking. The server adds up the hours of the member's `booked` meeting-room bookings between `subscriptions.startsOn` and `endsOn`, adds the new booking, and compares the total with `plans.roomHours`. Over the limit → 409 with the hours left.
+- **Reset:** a new subscription period starts from zero, because only bookings inside the current period are counted. Unused hours are not carried over.
+- **Cancel:** a cancelled booking stops counting, so its hours come back.
+- **Pro and Daily:** `roomHours = 0`, so any meeting-room booking is refused with 403.
+- `/me` shows the same sum, so the member sees "3 of 5 hours left".
+
+### Who sees what
+
+| Data | Member | Reception | Admin |
+|---|---|---|---|
+| National ID number | Not stored anywhere in the system. It stays on the paper contract | | |
+| Name, phone, email | Own only | All members (to find them at the desk) | All |
+| QR code | Own only, on `/me` | Can make a new one; never sees the token | Same as reception |
+| Subscription and amount paid | Own only | All (they record them) | All |
+| Bookings | Own only; others' bookings show only as "taken" | All | All |
+| Check-ins (attendance) | Own history | Today's list | All days, CSV export |
+| Plans, spaces, settings | Plans and spaces only | Read only | Edit |
+
+The API checks the role on every call; a member asking for someone else's booking gets 404.
+
+### What happens when the admin changes something
+
+| Admin change | What happens to existing data |
+|---|---|
+| Changes a plan's price | Existing subscriptions keep their `amountPaid`; only new activations use the new price |
+| Changes a plan's room hours | Counts from the next booking, against the new number |
+| Lowers a space's capacity | Bookings already made stay. New bookings are refused until the count is under the new capacity. The admin sees how many bookings are above the new capacity before saving |
+| Hides a space (`active = false`) | No new bookings. Future bookings stay and reception is shown them to move them; past bookings stay in reports |
+| Changes working hours | Applies to new bookings only |
+
 ## 4. Cost
 
 | Item | Quantity | Build (LYD) | Per month (LYD) | Price source |
 |---|---|---|---|---|
-| Libyan Spider VPS Opiliones+ (2 vCPU, 2 GB), billed per quarter | 1 | 170 (first quarter) | about 57 | libyanspider.com, VPS price page (figure as given in the course brief) |
-| Domain 360space.ly, yearly renewal | 1 | 0 (the client already uses info@360space.ly) | about 3 | Course brief: .ly = 40 LYD a year |
-| Cloudflare R2 backups, under 10 GB | 1 | 0 | 0 | cloudflare.com/developer-platform/products/r2 (free tier) |
+| Libyan Spider VPS Opiliones+ (2 vCPU, 2 GB, 40 GB SSD), 170 LYD a quarter | 1 | 170 (first quarter) | about 57 (170 ÷ 3) | [libyanspider.com/virtual-private-servers](https://libyanspider.com/virtual-private-servers/) |
+| Domain 360space.ly, 40 LYD a year | 1 | 0 (the client already uses info@360space.ly) | about 3 (40 ÷ 12) | Course brief: .ly = 40 LYD a year, local registrar |
+| Cloudflare R2 backups: 30 nightly dumps of a few MB, under the free 10 GB-month | 1 | 0 | 0 | [developers.cloudflare.com/r2/pricing](https://developers.cloudflare.com/r2/pricing/) |
 | **Total** | | **170** | **about 60** | |
 
 Budgets: 5,000 LYD to build, 200 LYD a month. 1 USD = 11.3 LYD. Both totals are inside the budget.
