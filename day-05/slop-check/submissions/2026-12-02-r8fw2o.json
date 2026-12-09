@@ -1,0 +1,85 @@
+{
+ "t": 1796221665606,
+ "run": "7x6m6r",
+ "vw": 1707,
+ "score": "4/4",
+ "wrong": 0,
+ "undos": 13,
+ "hints": {
+  "gpt-thin-border-wide-shadow": 2
+ },
+ "easy": true,
+ "zones": {
+  "nested-cards": "found",
+  "side-tab": "found",
+  "flat-type-hierarchy": "found",
+  "gpt-thin-border-wide-shadow": "found"
+ },
+ "ms": 183800,
+ "pins": [
+  {
+   "path": "main:2>section:2>div:2>article:1",
+   "fx": 0.9033658334971358,
+   "fy": 0.031684334511189634,
+   "t": 38240,
+   "opts": [
+    "Gradient text on the headline",
+    "Thick blue left border on a rounded box",
+    "Cards inside a card"
+   ],
+   "res": "found",
+   "label": "Cards inside a card",
+   "rule": "nested-cards",
+   "ok": true,
+   "at": 41200
+  },
+  {
+   "path": "main:2>section:3>div:3",
+   "fx": 0.0015105509337790927,
+   "fy": 0.5535590100551245,
+   "t": 79048,
+   "opts": [
+    "Thick blue left border on a rounded box",
+    "Warm beige background",
+    "Hairline border plus a wide soft shadow"
+   ],
+   "res": "found",
+   "label": "Thick blue left border on a rounded box",
+   "rule": "side-tab",
+   "ok": true,
+   "at": 80128
+  },
+  {
+   "path": "main:2>div:1>h1:1",
+   "fx": 0.08761326798238453,
+   "fy": 0.6572949617115045,
+   "t": 98505,
+   "opts": [
+    "Headings barely bigger than the text",
+    "Emoji used as icons",
+    "Cards inside a card"
+   ],
+   "res": "found",
+   "label": "Headings barely bigger than the text",
+   "rule": "flat-type-hierarchy",
+   "ok": true,
+   "at": 100320
+  },
+  {
+   "path": "main:2>section:4>h2:1",
+   "fx": 0.47167670323866406,
+   "fy": 0.9739580154418945,
+   "t": 178135,
+   "opts": [
+    "Hairline border plus a wide soft shadow",
+    "Gradient text on the headline",
+    "Emoji used as icons"
+   ],
+   "res": "found",
+   "label": "Hairline border plus a wide soft shadow",
+   "rule": "gpt-thin-border-wide-shadow",
+   "ok": true,
+   "at": 180344
+  }
+ ]
+}
