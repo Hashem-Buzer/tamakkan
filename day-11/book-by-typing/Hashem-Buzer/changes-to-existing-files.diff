@@ -1,0 +1,342 @@
+diff --git a/.env.example b/.env.example
+index d6ade96..9264656 100644
+--- a/.env.example
++++ b/.env.example
+@@ -9,3 +9,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/tamakkan
+ BETTER_AUTH_SECRET=change-me-to-32-or-more-random-characters
+ # The address the app runs on.
+ BETTER_AUTH_URL=http://localhost:3000
++
++# Drafts a booking from a sentence (POST /api/bookings/draft). Optional.
++# To get one, run claude setup-token and paste the token here. Never commit it.
++CLAUDE_CODE_OAUTH_TOKEN=
+diff --git a/app/page.tsx b/app/page.tsx
+index a9d029f..f71896f 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -11,6 +11,11 @@ import {
+   authLinkClass,
+   SessionLoading,
+ } from '@/components/auth-cards'
++import {
++  BookingDraftBox,
++  type DraftFill,
++  mergeNote,
++} from '@/components/booking-draft-box'
+ import {
+   asErrors,
+   fieldInvalid,
+@@ -169,6 +174,31 @@ function BookingForm({
+     if (booking.isSuccess) doneRef.current?.focus()
+   }, [booking.isSuccess])
+ 
++  /**
++   * Puts a typed draft into the form. It never submits: the subscriber
++   * checks the fields and presses Book.
++   */
++  function fillFromDraft({
++    spaceId,
++    date,
++    noteLine,
++    previousNoteLine,
++  }: DraftFill) {
++    if (spaceId) form.setFieldValue('spaceId', spaceId)
++    if (date) form.setFieldValue('date', date)
++    if (noteLine)
++      form.setFieldValue('note', (note) =>
++        mergeNote(note ?? '', previousNoteLine, noteLine)
++      )
++    // Server errors from an earlier Book (such as "this space is full")
++    // belong to the old values.
++    for (const name of ['spaceId', 'date', 'note'] as const)
++      form.setFieldMeta(name, (meta) => ({
++        ...meta,
++        errorMap: { ...meta.errorMap, onSubmit: undefined },
++      }))
++  }
++
+   // Set when the booking just made is cancelled from the list below it.
+   const [justCancelled, setJustCancelled] = useState(false)
+ 
+@@ -240,6 +270,8 @@ function BookingForm({
+           </div>
+         </div>
+ 
++        <BookingDraftBox onFill={fillFromDraft} />
++
+         <form
+           ref={formRef}
+           onSubmit={(event) => {
+diff --git a/lib/api.ts b/lib/api.ts
+index eed48a8..1fdd8c1 100644
+--- a/lib/api.ts
++++ b/lib/api.ts
+@@ -1,3 +1,4 @@
++import type { BookingDraft } from '@/lib/ai/booking-draft-schema'
+ import type { Booking, Space } from '@/server/db/schema'
+ import type {
+   CreateBookingInput,
+@@ -29,6 +30,12 @@ const codeMessages: Record<string, string> = {
+   checked_in: 'This booking is already checked in, so it cannot be cancelled.',
+   past: 'This booking date has passed, so it cannot be cancelled.',
+   not_found: 'This booking no longer exists.',
++  draft_unavailable:
++    'No Claude token. Run claude setup-token and put CLAUDE_CODE_OAUTH_TOKEN in .env.',
++  draft_timeout: 'The draft took longer than 60 seconds. Try again.',
++  too_many_drafts: 'Too many drafts. Wait a few minutes and try again.',
++  draft_invalid: 'Could not read that as a booking. Try other words.',
++  draft_failed: 'The draft failed. Try again or fill the form yourself.',
+ }
+ 
+ async function request<T>(path: string, init?: RequestInit): Promise<T> {
+@@ -124,3 +131,33 @@ export function checkInBooking(id: string) {
+     { method: 'PATCH' }
+   ).then((r) => r.booking)
+ }
++
++export type { BookingDraft }
++
++/** The answer of POST /api/bookings/draft. */
++export type DraftResult = {
++  draft: BookingDraft
++  /** The active space whose name matches draft.space, or null. */
++  spaceId: string | null
++  usage: {
++    inputTokens: number
++    outputTokens: number
++    costUsd?: number
++    durationMs: number
++    model?: string
++  }
++}
++
++/**
++ * Turns a typed sentence into a booking draft. It books nothing: the form
++ * shows the draft and the subscriber presses Book. 503 when the server has
++ * no Claude token, 504 on a timeout, 429 after too many drafts, 502 when the
++ * model's answer could not be used.
++ */
++export function draftBooking(text: string) {
++  return request<DraftResult>('/api/bookings/draft', {
++    method: 'POST',
++    headers: { 'Content-Type': 'application/json' },
++    body: JSON.stringify({ text }),
++  })
++}
+diff --git a/lib/i18n/errors.ts b/lib/i18n/errors.ts
+index 26b37d7..b63075f 100644
+--- a/lib/i18n/errors.ts
++++ b/lib/i18n/errors.ts
+@@ -30,6 +30,12 @@ export const apiErrorCodes = [
+   'past',
+   'too_many_attempts',
+   'server_error',
++  'draft_unavailable',
++  'draft_timeout',
++  'too_many_drafts',
++  'draft_invalid',
++  'draft_failed',
++  'no_spaces',
+ ] as const
+ export type ApiErrorCode = (typeof apiErrorCodes)[number]
+ 
+@@ -95,6 +101,10 @@ export function fieldErrorMessage(t: CommonT, message: string): string {
+       return t('errors.fields.noteText')
+     case 'Keep the note under 500 characters':
+       return t('errors.fields.noteTooLong', { max: 500 })
++    case 'Type what you want to book':
++      return t('errors.fields.draftEmpty')
++    case 'Keep it under 500 characters':
++      return t('errors.fields.draftTooLong', { max: 500 })
+     case 'Not a valid booking id':
+       return t('errors.fields.bookingId')
+     case 'You already booked this space on this date.':
+diff --git a/lib/i18n/messages/ar/common.ts b/lib/i18n/messages/ar/common.ts
+index 6550ddf..e2dba63 100644
+--- a/lib/i18n/messages/ar/common.ts
++++ b/lib/i18n/messages/ar/common.ts
+@@ -55,6 +55,13 @@ export const common = {
+       past: 'مضى تاريخ هذا الحجز، لذا لا يمكن إلغاؤه.',
+       too_many_attempts: 'محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.',
+       server_error: 'حدث خطأ من جهتنا. حاول مرة أخرى بعد دقيقة.',
++      draft_unavailable:
++        'لا يوجد رمز Claude. شغّل ⁦claude setup-token⁩ وضع ⁦CLAUDE_CODE_OAUTH_TOKEN⁩ في ملف ⁦.env⁩.',
++      draft_timeout: 'استغرقت المسودة أكثر من 60 ثانية. حاول مرة أخرى.',
++      too_many_drafts: 'مسودات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.',
++      draft_invalid: 'لم نفهم هذا النص كحجز. جرّب كلمات أخرى.',
++      draft_failed: 'تعذّر إعداد المسودة. حاول مرة أخرى أو املأ النموذج بنفسك.',
++      no_spaces: 'لا توجد مساحات متاحة للحجز حاليًا. اسأل الاستقبال.',
+     },
+ 
+     status: {
+@@ -83,6 +90,8 @@ export const common = {
+       noteText: 'يجب أن تكون الملاحظة نصًا',
+       noteTooLong: 'يجب ألا تتجاوز الملاحظة {max} حرف',
+       bookingId: 'رقم الحجز غير صالح',
++      draftEmpty: 'اكتب ما تريد حجزه',
++      draftTooLong: 'يجب ألا يتجاوز النص {max} حرف',
+       invalid: 'راجع هذا الحقل',
+     },
+   },
+diff --git a/lib/i18n/messages/ar/home.ts b/lib/i18n/messages/ar/home.ts
+index 01d9c57..4973a8f 100644
+--- a/lib/i18n/messages/ar/home.ts
++++ b/lib/i18n/messages/ar/home.ts
+@@ -31,6 +31,37 @@ export const home = {
+     submitting: 'جارٍ الحجز…',
+   },
+ 
++  draft: {
++    label: 'اكتب حجزك',
++    hint: 'مثال: القاعة 1 يوم الأحد القادم من 10 إلى 12 لثمانية أشخاص. هذا يملأ النموذج أدناه فقط.',
++    placeholder: 'اكتبه كما تقوله',
++    fill: 'املأ النموذج',
++    filling: 'جارٍ القراءة…',
++    filled: 'تم ملء النموذج أدناه.',
++    check: 'راجع النموذج، ثم اضغط «احجز». لم يُحجز شيء بعد.',
++    pleaseAdd: 'يرجى إضافة: {items}',
++    listSeparator: '، ',
++    missing: {
++      space: 'المساحة',
++      date: 'التاريخ',
++      start: 'وقت البدء',
++      end: 'وقت الانتهاء',
++      people: 'عدد الأشخاص',
++    },
++    timeRange: '{start}-{end}',
++    from: 'من {time}',
++    until: 'حتى {time}',
++    people: {
++      zero: 'لا أحد',
++      one: 'شخص واحد',
++      two: 'شخصان',
++      few: '{count} أشخاص',
++      many: '{count} شخصًا',
++      other: '{count} شخص',
++    },
++    noteSeparator: '، ',
++  },
++
+   booked: {
+     title: 'تم الحجز',
+     lead: '{space} يوم {date}. حجزك مسجّل لدى الاستقبال.',
+diff --git a/lib/i18n/messages/en/common.ts b/lib/i18n/messages/en/common.ts
+index 8767c2b..6b23c82 100644
+--- a/lib/i18n/messages/en/common.ts
++++ b/lib/i18n/messages/en/common.ts
+@@ -56,6 +56,13 @@ export const common = {
+       past: 'This booking date has passed, so it cannot be cancelled.',
+       too_many_attempts: 'Too many tries. Wait a few minutes and try again.',
+       server_error: 'Something went wrong on our side. Try again in a minute.',
++      draft_unavailable:
++        'No Claude token. Run claude setup-token and put CLAUDE_CODE_OAUTH_TOKEN in .env.',
++      draft_timeout: 'The draft took longer than 60 seconds. Try again.',
++      too_many_drafts: 'Too many drafts. Wait a few minutes and try again.',
++      draft_invalid: 'Could not read that as a booking. Try other words.',
++      draft_failed: 'The draft failed. Try again or fill the form yourself.',
++      no_spaces: 'No spaces are open for booking right now. Ask reception.',
+     },
+ 
+     /** By HTTP status, when the answer has no known code. */
+@@ -83,6 +90,8 @@ export const common = {
+       noteText: 'Note must be text',
+       noteTooLong: 'Keep the note under {max} characters',
+       bookingId: 'Not a valid booking id',
++      draftEmpty: 'Type what you want to book',
++      draftTooLong: 'Keep it under {max} characters',
+       invalid: 'Check this field',
+     },
+   },
+diff --git a/lib/i18n/messages/en/home.ts b/lib/i18n/messages/en/home.ts
+index b28c5c8..866dab9 100644
+--- a/lib/i18n/messages/en/home.ts
++++ b/lib/i18n/messages/en/home.ts
+@@ -37,6 +37,35 @@ export const home = {
+     submitting: 'Booking…',
+   },
+ 
++  /** The "Type your booking" box above the form (booking-draft-box.tsx). */
++  draft: {
++    label: 'Type your booking',
++    hint: 'For example: Room 1 next Sunday from 10 to 12 for 8 people. It only fills the form below.',
++    placeholder: 'Write it the way you would say it',
++    fill: 'Fill the form',
++    filling: 'Reading…',
++    filled: 'The form below is filled in.',
++    check: 'Check the form, then press Book. Nothing is booked yet.',
++    pleaseAdd: 'Please add: {items}',
++    listSeparator: ', ',
++    missing: {
++      space: 'the space',
++      date: 'the date',
++      start: 'the start time',
++      end: 'the end time',
++      people: 'how many people',
++    },
++    /** Written into the note for reception. */
++    timeRange: '{start}-{end}',
++    from: 'from {time}',
++    until: 'until {time}',
++    people: pluralForms({
++      one: '{count} person',
++      other: '{count} people',
++    }),
++    noteSeparator: ', ',
++  },
++
+   booked: {
+     title: 'Booked',
+     lead: '{space} on {date}. Reception has your booking.',
+diff --git a/package.json b/package.json
+index 930724b..7a233ed 100644
+--- a/package.json
++++ b/package.json
+@@ -24,9 +24,12 @@
+     "test:mail-fail": "node lib/scripts/proofs/mail-fail.mts",
+     "test:mine": "node --env-file=.env lib/scripts/proofs/mine.mjs",
+     "test:cleanup": "node --env-file=.env lib/scripts/proofs/cleanup.mjs",
+-    "lab:jwt": "node lib/scripts/jwt-lab.mjs"
++    "test:ai-draft": "node --env-file-if-exists=.env lib/scripts/proofs/ai-draft.mts",
++    "lab:jwt": "node lib/scripts/jwt-lab.mjs",
++    "eval:drafts": "node --env-file-if-exists=.env lib/scripts/ai/eval-drafts.mts"
+   },
+   "dependencies": {
++    "@anthropic-ai/claude-agent-sdk": "^0.3.337",
+     "@base-ui/react": "^1.9.0",
+     "@hono/zod-validator": "^0.9.1",
+     "@tanstack/react-form": "^1.33.6",
+diff --git a/server/env.ts b/server/env.ts
+index 71afbab..2fb28ee 100644
+--- a/server/env.ts
++++ b/server/env.ts
+@@ -15,6 +15,9 @@ const serverEnvSchema = z.object({
+   BETTER_AUTH_URL: z.url({
+     error: 'BETTER_AUTH_URL is not set. See .env.example.',
+   }),
++  // Optional: only the booking draft (POST /api/bookings/draft) needs it.
++  // Without it that route answers 503 and the rest of the app still works.
++  CLAUDE_CODE_OAUTH_TOKEN: z.string().optional(),
+ })
+ 
+ export const serverEnv = serverEnvSchema.parse(process.env)
+diff --git a/server/routers/index.ts b/server/routers/index.ts
+index 1c72968..dd0c297 100644
+--- a/server/routers/index.ts
++++ b/server/routers/index.ts
+@@ -13,6 +13,7 @@ import { HTTPException } from 'hono/http-exception'
+ import { auth } from '@/lib/auth'
+ import { db } from '@/server/db'
+ import { signInLimit } from '@/server/middleware/sign-in-limit'
++import { bookingDraftRouter } from './booking-draft'
+ import { bookingsRouter } from './bookings'
+ import { deskRouter } from './desk'
+ import { spacesRouter } from './spaces'
+@@ -48,6 +49,8 @@ export const app = new Hono()
+     }
+   })
+   .route('/spaces', spacesRouter)
++  // Before /bookings, so the more specific path is registered first.
++  .route('/bookings/draft', bookingDraftRouter)
+   .route('/bookings', bookingsRouter)
+   .route('/desk', deskRouter)
+   .notFound((c) => c.json({ error: 'not_found' }, 404))
